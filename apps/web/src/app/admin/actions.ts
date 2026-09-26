@@ -38,7 +38,14 @@ export async function createManualBooking(formData: FormData) {
   const token = createDepositToken();
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("staff_create_snowaz_priced_booking", { guest_name: parsed.data.fullName, guest_email: parsed.data.email, guest_phone: parsed.data.phone, arrival: parsed.data.checkIn, departure: parsed.data.checkOut, guests: parsed.data.guests, bedroom_selection: parsed.data.bedroom, contact_method: parsed.data.contact, requests: parsed.data.requests, token_hash: hashDepositToken(token), excess_hours: parsed.data.excessCheckoutHours });
-  if (error || !data?.[0]) redirect("/admin?error=manual-booking-failed#manual-booking");
+  if (error || !data?.[0]) {
+    const message = error?.message.toLowerCase() ?? "";
+    const dateConflict = error?.code === "23P01"
+      || message.includes("dates unavailable")
+      || message.includes("late checkout unavailable")
+      || message.includes("date block conflicts");
+    redirect(`/admin?error=${dateConflict ? "manual-booking-dates-unavailable" : "manual-booking-failed"}#manual-booking`);
+  }
   revalidatePath("/admin");
   redirect(`/admin?saved=manual-booking&booking=${encodeURIComponent(data[0].booking_reference)}#manual-booking`);
 }
