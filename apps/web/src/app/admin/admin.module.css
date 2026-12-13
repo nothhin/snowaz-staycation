@@ -1309,20 +1309,6 @@
 }
 
 @media (max-width: 1100px) {
-  .dashboardShell {
-    grid-template-columns: 78px minmax(0, 1fr);
-  }
-  .adminBrand div,
-  .sidebar nav a:not(.activeNav),
-  .sidebar nav a {
-    font-size: 0;
-  }
-  .sidebar nav a span {
-    font-size: 9px;
-  }
-  .sidebarFooter div {
-    display: none;
-  }
   .metricsGrid,
   .rateGrid,
   .adminSectionGrid {
@@ -1330,7 +1316,7 @@
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 960px) {
   .dashboardShell {
     display: block;
   }
@@ -1338,8 +1324,31 @@
     display: none;
   }
   .topbar {
-    padding: 10px 16px;
+    min-height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    padding: 8px 14px;
     gap: 10px;
+  }
+  .topbarLeft {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .topbarContext {
+    min-width: 0;
+  }
+  .topbarContext strong {
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbarRight {
+    gap: 8px;
+    flex-shrink: 0;
   }
   .viewSiteLink {
     display: none;
@@ -1350,13 +1359,15 @@
   .mobileMenu {
     width: 44px;
     height: 44px;
+    flex-shrink: 0;
     display: grid;
     place-items: center;
     border: 1px solid #e4ddd1;
-    border-radius: 8px;
+    border-radius: 10px;
     background: #fffdfa;
     color: #27201a;
     font-size: 20px;
+    cursor: pointer;
   }
   .mobileMenu > span {
     display: grid;
@@ -1375,31 +1386,31 @@
     inset: 0;
     z-index: 290;
     border: 0;
-    background: rgba(39, 32, 26, 0.55);
+    background: rgba(39, 32, 26, 0.58);
   }
   .mobileDrawer {
-    width: min(86vw, 330px);
+    width: min(86vw, 320px);
     display: flex;
     flex-direction: column;
     position: fixed;
     inset: 0 auto 0 0;
     z-index: 300;
-    padding: 22px 18px;
+    padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
     background: #27201a;
     color: #f9f6f0;
     transform: translateX(-105%);
     transition: transform 0.22s ease;
-    box-shadow: 20px 0 50px rgba(9, 18, 34, 0.28);
+    box-shadow: 20px 0 50px rgba(24, 19, 15, 0.34);
   }
   .mobileDrawerOpen {
     transform: translateX(0);
   }
   .mobileDrawerHeader {
-    min-height: 60px;
+    min-height: 56px;
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
-    padding: 0 4px 18px;
+    align-items: center;
+    padding: 0 4px 16px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.14);
   }
   .mobileDrawerHeader strong,
@@ -1408,75 +1419,128 @@
   }
   .mobileDrawerHeader strong {
     font-family: var(--font-display), serif;
-    font-size: 22px;
+    font-size: 20px;
+    color: #fffdfa;
   }
   .mobileDrawerHeader small {
-    margin-top: 4px;
-    color: rgba(255, 255, 255, 0.58);
-    font-size: 9px;
+    margin-top: 3px;
+    color: rgba(249, 246, 240, 0.6);
+    font-size: 10px;
     text-transform: uppercase;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
   }
   .mobileCloseButton {
-    width: 42px;
-    height: 42px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 50%;
     background: transparent;
-    color: white;
+    color: #fffdfa;
     font-size: 24px;
+    cursor: pointer;
   }
   .mobileDrawer nav {
     display: grid;
-    gap: 5px;
-    padding-top: 18px;
+    gap: 14px;
+    padding-top: 16px;
     overflow-y: auto;
   }
+  .mobileDrawer nav > div {
+    display: grid;
+    gap: 2px;
+  }
   .mobileDrawer nav a {
-    min-height: 48px;
-    padding: 0 14px;
+    min-height: 44px;
+    padding: 0 12px;
     display: flex;
     align-items: center;
-    gap: 14px;
-    border-radius: 7px;
-    color: rgba(255, 255, 255, 0.72);
-    font-size: 13px;
+    gap: 12px;
+    border-radius: 8px;
+    color: rgba(249, 246, 240, 0.82);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .mobileDrawer nav a svg {
+    flex-shrink: 0;
   }
   .mobileDrawer nav a span {
-    color: rgba(255, 255, 255, 0.38);
-    font-size: 9px;
+    color: inherit;
+    font-size: 14px;
+    flex: 1;
   }
   .mobileDrawer nav .mobileActiveNav {
-    background: rgba(255, 255, 255, 0.12);
-    color: white;
+    background: rgba(183, 138, 67, 0.24);
+    color: #fffdfa;
+    font-weight: 600;
   }
-  .topbar {
-    min-height: 68px;
-    position: sticky;
-    top: 0;
-    z-index: 60;
-    padding: 0 14px;
-  }
-  .topbar > div:first-of-type {
+  .adminIdentity > span {
     display: none;
+  }
+  .adminIdentity > div {
+    max-width: 135px;
+    min-width: 0;
+  }
+  .adminIdentity strong {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 11px;
   }
   .adminIdentity small {
     display: none;
   }
   .content {
-    padding: 26px 14px 60px;
-    overflow: hidden;
+    padding: 20px 14px 64px;
+    overflow-x: clip;
   }
   .welcome,
   .panelHeading,
   .sectionHeading {
     align-items: flex-start;
     flex-direction: column;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 720px) {
+  .topbarContext span {
+    display: none;
   }
   .metricsGrid,
   .twoColumn,
   .rateGrid,
   .adminSectionGrid {
+    grid-template-columns: 1fr;
+  }
+  .quickActionsBar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .quickActionsBar a {
+    padding: 11px 12px;
+  }
+  .priceManageCard input,
+  .operationsForm input,
+  .operationsForm select,
+  .operationsForm textarea,
+  .balanceForm input,
+  .balanceForm select {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 440px) {
+  .adminIdentity > div {
+    display: none;
+  }
+  .quickActionsBar {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* legacy placeholder keeps following rules aligned */
+@media (max-width: 720px) {
+  .legacyGridReset {
     grid-template-columns: 1fr;
   }
   .welcome h1 {
