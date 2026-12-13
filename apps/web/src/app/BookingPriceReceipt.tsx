@@ -90,7 +90,7 @@ export default function BookingPriceReceipt({
     >
       <header>
         <div>
-          <small>SnowAZ Staycation</small>
+          <small>The Golden Bloom Cebu</small>
           <strong>Digital booking receipt</strong>
         </div>
         <span>{snapshot ? "Agreed amount" : "Estimate"}</span>

@@ -34,11 +34,11 @@ export function DeviceBookingStatus() {
       <p>
         Use the same phone and browser where the booking was submitted. If you
         changed devices, cleared browser data, or booked in private mode,
-        contact SnowAZ so staff can assist you securely.
+        contact {propertyProfile.shortName} so staff can assist you securely.
       </p>
       <div className="booking-status-result-actions">
-        <a href={propertyProfile.messengerUrl} target="_blank" rel="noreferrer">Message SnowAZ</a>
-        <a href={`tel:${propertyProfile.phoneHref}`}>Call {propertyProfile.phoneDisplay}</a>
+        {propertyProfile.messengerUrl ? <a href={propertyProfile.messengerUrl} target="_blank" rel="noreferrer">Message {propertyProfile.shortName}</a> : null}
+        {propertyProfile.phoneHref ? <a href={`tel:${propertyProfile.phoneHref}`}>Call {propertyProfile.phoneDisplay}</a> : <a href={`mailto:${propertyProfile.email}`}>Email {propertyProfile.shortName}</a>}
         <Link href="/#availability">Start a new booking</Link>
       </div>
     </section>

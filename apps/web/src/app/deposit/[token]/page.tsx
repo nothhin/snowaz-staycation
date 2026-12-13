@@ -20,7 +20,7 @@ import { GuestCountEditor } from "./GuestCountEditor";
 import { DeviceStatusAlerts } from "./DeviceStatusAlerts";
 
 export const metadata: Metadata = {
-  title: "Booking security deposit | SnowAZ Staycation",
+  title: "Booking security deposit | The Golden Bloom Cebu",
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";
@@ -89,14 +89,14 @@ export default async function DepositPage({
     "partially_withheld",
     "forfeited",
   ].includes(request.depositStatus);
-  const bookingReference = /^SNOWAZ-[A-Z0-9]{8}$/.test(query.reference ?? "")
+  const bookingReference = /^(BLOOM|SNOWAZ)-[A-Z0-9]{8}$/.test(query.reference ?? "")
     ? query.reference
     : undefined;
   return (
     <main className={styles.shell}>
       <LiveRouteRefresh />
       <header>
-        <Link href="/">SnowAZ Staycation</Link>
+        <Link href="/">{propertyProfile.displayName}</Link>
         <span>Live private booking status</span>
       </header>
       <article className={styles.card}>
@@ -153,10 +153,10 @@ export default async function DepositPage({
                   ? "Your cancellation is recorded and the refund is being processed."
                   : request.depositStatus === "refunded"
                     ? "Your refund has been recorded."
-                    : "SnowAZ is verifying your transfer."}
+                    : `${propertyProfile.shortName} is verifying your transfer.`}
             </h2>
             <p>
-              Keep your bank receipt. SnowAZ will contact you directly if any
+              Keep your bank receipt. {propertyProfile.shortName} will contact you directly if any
               additional information is needed.
             </p>
           </section>
@@ -164,45 +164,53 @@ export default async function DepositPage({
           <>
             <section className={styles.instructions}>
               <h2>
-                Pay {php.format(request.depositAmountMinor / 100)} through
-                InstaPay
+                Pay {php.format(request.depositAmountMinor / 100)} security deposit
               </h2>
-              <ol>
-                <li>Open your bank or e-wallet and scan the MariBank QR.</li>
-                <li>
-                  Confirm the recipient is{" "}
-                  <strong>Merry Shien Gepitulan</strong>, MariBank account
-                  ending in <strong>5650</strong>.
-                </li>
-                <li>
-                  Enter exactly <strong>{php.format(request.depositAmountMinor / 100)}</strong> and complete the
-                  transfer.
-                </li>
-                <li>
-                  Return here and submit the sender name and transaction
-                  reference.
-                </li>
-              </ol>
+              {propertyProfile.depositAccount.qrReady ? (
+                <ol>
+                  <li>Open your bank or e-wallet and scan the {propertyProfile.depositAccount.bankName} QR.</li>
+                  <li>
+                    Confirm the recipient is{" "}
+                    <strong>{propertyProfile.depositAccount.accountName}</strong>, {propertyProfile.depositAccount.bankName} account
+                    ending in <strong>{propertyProfile.depositAccount.accountEnding}</strong>.
+                  </li>
+                  <li>
+                    Enter exactly <strong>{php.format(request.depositAmountMinor / 100)}</strong> and complete the
+                    transfer.
+                  </li>
+                  <li>
+                    Return here and submit the sender name and transaction
+                    reference.
+                  </li>
+                </ol>
+              ) : (
+                <p>
+                  Our official payment QR code is currently being updated for {propertyProfile.displayName}. Please contact the host directly to confirm the deposit account before transferring{" "}
+                  <strong>{php.format(request.depositAmountMinor / 100)}</strong>.
+                </p>
+              )}
               <p>
                 Never share your PIN, OTP, password, or full banking credentials
-                with SnowAZ.
+                with {propertyProfile.shortName}.
               </p>
             </section>
-            <div className={styles.qr}>
-              <Image
-                src={qrImage}
-                alt="MariBank InstaPay QR for Merry Shien Gepitulan, account ending 5650"
-                priority
-                sizes="(max-width: 520px) 86vw, 420px"
-              />
-              <a
-                className={styles.downloadQr}
-                href={qrImage.src}
-                download="SnowAZ-MariBank-payment-QR.png"
-              >
-                Download QR code
-              </a>
-            </div>
+            {propertyProfile.depositAccount.qrReady ? (
+              <div className={styles.qr}>
+                <Image
+                  src={qrImage}
+                  alt={`${propertyProfile.depositAccount.bankName} QR for ${propertyProfile.depositAccount.accountName}, account ending ${propertyProfile.depositAccount.accountEnding}`}
+                  priority
+                  sizes="(max-width: 520px) 86vw, 420px"
+                />
+                <a
+                  className={styles.downloadQr}
+                  href={qrImage.src}
+                  download="The-Golden-Bloom-deposit-QR.png"
+                >
+                  Download QR code
+                </a>
+              </div>
+            ) : null}
             <section className={styles.proofOptions}>
               <p className={styles.eyebrow}>Choose how to send proof</p>
               <div className={styles.proofGrid}>
@@ -223,7 +231,7 @@ export default async function DepositPage({
                   </p>
                   <MessengerReceiptLink
                     className={styles.messengerAction}
-                    message={`Hello SnowAZ! I am ${request.fullName}. I paid the ${php.format(request.depositAmountMinor / 100)} refundable security deposit for my stay on ${formatStayDate(request.checkIn)} to ${formatStayDate(request.checkOut)}. I am attaching my payment receipt for verification.`}
+                    message={`Hello ${propertyProfile.shortName}! I am ${request.fullName}. I paid the ${php.format(request.depositAmountMinor / 100)} refundable security deposit for my stay on ${formatStayDate(request.checkIn)} to ${formatStayDate(request.checkOut)}. I am attaching my payment receipt for verification.`}
                   />
                 </article>
               </div>
@@ -252,14 +260,17 @@ export default async function DepositPage({
                   required
                 />
                 <span>
-                  I sent exactly {php.format(request.depositAmountMinor / 100)} and understand that SnowAZ will verify
-                  it in MariBank before confirming the reservation.
+                  I sent exactly {php.format(request.depositAmountMinor / 100)} and understand that {propertyProfile.shortName} will verify
+                  it before confirming the reservation.
                 </span>
               </label>
               {query.error ? (
                 <p className={styles.error} role="alert">
-                  We could not save those details. Check the information or
-                  request a new private link from SnowAZ.
+                  {query.error === "invalid"
+                    ? "Enter the sender name (2+ characters) and a valid transaction reference (at least 6 characters)."
+                    : query.error === "invalid-amount"
+                      ? "The required deposit amount changed. Refresh this page to review the updated amount and submit again."
+                      : `We could not save that reference—the 24-hour hold may have expired or this transaction reference was already used. Contact ${propertyProfile.shortName} for help.`}
                 </p>
               ) : null}
               <button type="submit">Submit payment reference</button>
@@ -275,19 +286,27 @@ export default async function DepositPage({
           <MessengerReceiptLink
             className={styles.messengerAction}
             label="Request cancellation or refund in Messenger"
-            message={`Hello SnowAZ! I am ${request.fullName}. I would like help cancelling my stay on ${formatStayDate(request.checkIn)} to ${formatStayDate(request.checkOut)}${request.depositStatus === "verified" || request.depositStatus === "refund_pending" ? ` and requesting the return of my ${php.format(request.depositAmountMinor / 100)} security deposit` : ""}. Please confirm the next steps.`}
+            message={`Hello ${propertyProfile.shortName}! I am ${request.fullName}. I would like help cancelling my stay on ${formatStayDate(request.checkIn)} to ${formatStayDate(request.checkOut)}${request.depositStatus === "verified" || request.depositStatus === "refund_pending" ? ` and requesting the return of my ${php.format(request.depositAmountMinor / 100)} security deposit` : ""}. Please confirm the next steps.`}
           />
           <div className={styles.helpActions}>
-            <a
-              href={propertyProfile.messengerUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Need help? Open Messenger
-            </a>
-            <a href={`tel:${propertyProfile.phoneHref}`}>
-              Call {propertyProfile.phoneDisplay}
-            </a>
+            {propertyProfile.messengerUrl ? (
+              <a
+                href={propertyProfile.messengerUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Need help? Open Messenger
+              </a>
+            ) : null}
+            {propertyProfile.phoneHref ? (
+              <a href={`tel:${propertyProfile.phoneHref}`}>
+                Call {propertyProfile.phoneDisplay}
+              </a>
+            ) : (
+              <a href={`mailto:${propertyProfile.email}`}>
+                Email {propertyProfile.email}
+              </a>
+            )}
           </div>
         </footer>
       </article>
@@ -304,7 +323,7 @@ function InvalidDepositLink({ token }: { token: string }) {
         <h1>This private link has expired.</h1>
         <p>
           This device no longer has an active private status link. Contact
-          SnowAZ before sending money or starting another request.
+          {" "}{propertyProfile.shortName} before sending money or starting another request.
         </p>
         <Link className={styles.helpLink} href="/booking-status">
           Check booking status

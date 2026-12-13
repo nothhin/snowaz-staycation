@@ -9,7 +9,7 @@ function describeStatus(status: string) {
   if (status === "verified") return "Your security deposit is verified and your stay is confirmed.";
   if (status === "refund_pending") return "Your cancellation is recorded and your refund is being processed.";
   if (status === "refunded") return "Your refund has been recorded.";
-  if (status === "submitted") return "SnowAZ received your payment details and is verifying them.";
+  if (status === "submitted") return "The Golden Bloom received your payment details and is verifying them.";
   return "Your private booking status has changed.";
 }
 
@@ -38,7 +38,7 @@ export function DeviceStatusAlerts({ status }: { status: string }) {
     if (!enabled || Notification.permission !== "granted") return;
     const previous = localStorage.getItem(statusKey);
     if (previous && previous !== status) {
-      new Notification("SnowAZ booking update", {
+      new Notification("The Golden Bloom booking update", {
         body: describeStatus(status),
         tag: "snowaz-booking-status",
       });

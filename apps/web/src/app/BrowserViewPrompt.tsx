@@ -33,8 +33,8 @@ export default function BrowserViewPrompt() {
     setCopied(true);
   };
 
-  return <aside className="browser-view-prompt" role="dialog" aria-label="Open SnowAZ in your browser">
-    <div><strong>For a better view</strong><span>{android ? "Open SnowAZ in Chrome instead of this in-app window." : "Copy the link, then paste it into Safari or your preferred browser."}</span></div>
+  return <aside className="browser-view-prompt" role="dialog" aria-label="Open The Golden Bloom in your browser">
+    <div><strong>For a better view</strong><span>{android ? "Open The Golden Bloom in Chrome instead of this in-app window." : "Copy the link, then paste it into Safari or your preferred browser."}</span></div>
     <div className="browser-view-actions"><button type="button" onClick={openExternalBrowser}>{android ? "Open in Chrome" : copied ? "Link copied" : "Copy website link"}</button><button type="button" onClick={dismiss}>Continue here</button></div>
   </aside>;
 }

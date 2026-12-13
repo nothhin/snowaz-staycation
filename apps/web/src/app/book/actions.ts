@@ -30,7 +30,7 @@ async function saveBookingRequest(formData: FormData) {
     return {
       ok: false as const,
       message:
-        "Online requests are temporarily unavailable. Please contact SnowAZ directly.",
+        "Online requests are temporarily unavailable. Please contact The Golden Bloom directly.",
     };
   let activePricing;
   try { activePricing = await getActivePricing(); }
@@ -97,7 +97,7 @@ async function saveBookingRequest(formData: FormData) {
               Accept: "application/json",
             },
             body: JSON.stringify({
-              _subject: `New SnowAZ booking request - ${result.bookingReference}`,
+              _subject: `New The Golden Bloom booking request - ${result.bookingReference}`,
               name: parsed.data.fullName,
               email: parsed.data.email || "Not provided",
               phone: parsed.data.phone,
@@ -130,7 +130,7 @@ async function saveBookingRequest(formData: FormData) {
     return {
       ok: false as const,
       message:
-        "Those dates may no longer be available. Refresh the calendar or contact SnowAZ directly.",
+        "Those dates may no longer be available. Refresh the calendar or contact The Golden Bloom directly.",
     };
   }
 }

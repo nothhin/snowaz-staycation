@@ -1,0 +1,22 @@
+name: Daily Health & Readiness Check
+
+on:
+  schedule:
+    # Runs daily at 02:15 UTC (10:15 AM Asia/Manila)
+    - cron: "15 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  check-readiness:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check /api/health/ready
+        run: |
+          RESPONSE=$(curl -sS -w "\n%{http_code}" "https://snowaz-staycation.vercel.app/api/health/ready")
+          BODY=$(echo "$RESPONSE" | sed '$d')
+          CODE=$(echo "$RESPONSE" | tail -n1)
+          echo "HTTP $CODE: $BODY"
+          if [ "$CODE" -ne 200 ]; then
+            echo "Readiness check failed with status $CODE"
+            exit 1
+          fi

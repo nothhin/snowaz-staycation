@@ -11,15 +11,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  background: #302a25;
-  color: #fff;
+  background: #27201a;
+  color: #fffdfa;
 }
 .shell > header a {
   font-family: var(--font-display), serif;
   font-size: 22px;
 }
 .shell > header span {
-  color: #d7cabd;
+  color: #e2d4c3;
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.12em;
@@ -28,9 +28,11 @@
   width: min(720px, calc(100% - 32px));
   margin: 48px auto 0;
   padding: clamp(24px, 6vw, 54px);
-  background: #fff;
-  border: 1px solid #e2d6c8;
-  box-shadow: 0 20px 60px rgba(48, 42, 37, 0.1);
+  background: #fffdfa;
+  border: 1px solid #e6ded2;
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(48, 42, 37, 0.08);
+  font-variant-numeric: tabular-nums;
 }
 .eyebrow {
   margin: 0 0 12px;

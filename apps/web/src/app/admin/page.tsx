@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { propertyProfile } from "@/lib/property";
 import { requireStaff } from "@/lib/server/admin-auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getActivePricing } from "@/lib/server/pricing";
 import { formatPhpMinor } from "@casa-marga/shared/pricing";
-import { signOut } from "./actions";
-import { AdminMobileNav, AdminNav } from "./AdminNav";
-import { AdminLiveRefresh } from "./AdminLiveRefresh";
+import { AdminShell } from "./AdminShell";
 import { AdminFlashAlert } from "./AdminFlashAlert";
 import { AdminCalendar } from "./AdminCalendar";
 import { ManualBookingForm } from "./ManualBookingForm";
@@ -19,20 +16,12 @@ import {
 import styles from "./admin.module.css";
 
 export const metadata: Metadata = {
-  title: "Property admin | SnowAZ Staycation",
+  title: "Property admin | The Golden Bloom Cebu",
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";
+
 type DashboardData = { enquiries: AdminEnquiry[] };
-const mobileClasses = (styles: { [key: string]: string }) => ({
-  button: styles.mobileMenu,
-  backdrop: styles.mobileBackdrop,
-  drawer: styles.mobileDrawer,
-  drawerOpen: styles.mobileDrawerOpen,
-  drawerHeader: styles.mobileDrawerHeader,
-  closeButton: styles.mobileCloseButton,
-  active: styles.mobileActiveNav,
-});
 
 export default async function AdminDashboard({
   searchParams,
@@ -71,138 +60,128 @@ export default async function AdminDashboard({
     dateStyle: "long",
     timeZone: propertyProfile.timezone,
   }).format(now);
+
   return (
-    <main className={styles.dashboardShell}>
-      <aside className={styles.sidebar}>
-        <Link className={styles.adminBrand} href="/">
-          <Image src="/images/snowaz/logo.jpg" alt="SnowAZ Staycation" width={58} height={58} />
-          <div>
-            <strong>SnowAZ</strong>
-            <small>Staycation · Condo Rental</small>
-          </div>
+    <AdminShell
+      staff={staff}
+      topbarLabel={weekday}
+      topbarTitle={fullDate}
+      pendingCount={requests.length}
+    >
+      <AdminFlashAlert saved={params.saved} error={params.error} />
+
+      <section id="overview" className={styles.welcome}>
+        <div>
+          <h1>{propertyProfile.shortName} operations</h1>
+          <p>One condo, one live calendar, and one clear guest workflow.</p>
+        </div>
+        <div className={styles.liveBadge}>
+          <strong>System online</strong>
+          <span>
+            Changes from guests and staff sync automatically without reloading.
+          </span>
+        </div>
+      </section>
+
+      <nav className={styles.quickActionsBar} aria-label="Quick host actions">
+        <a href="#booking-requests">
+          <strong>Booking requests</strong>
+          <span>{requests.length} awaiting action</span>
+        </a>
+        <Link href="/admin/confirmed">
+          <strong>Confirmed stays</strong>
+          <span>{confirmed.length} verified</span>
         </Link>
-        <AdminNav activeClassName={styles.activeNav} />
-        <div className={styles.sidebarFooter}>
-          <span className={styles.statusDot} />
-          <div>
-            <strong>Live operations</strong>
-            <AdminLiveRefresh />
-          </div>
-        </div>
-      </aside>
-      <section className={styles.workspace}>
-        <header className={styles.topbar}>
-          <AdminMobileNav classes={mobileClasses(styles)} />
-          <div>
-            <span>{weekday}</span>
-            <strong>{fullDate}</strong>
-          </div>
-          <div className={styles.adminIdentity}>
-            <span>{staff.email.slice(0, 2).toUpperCase()}</span>
-            <div>
-              <strong>{staff.email}</strong>
-              <small>{staff.role.replace("_", " ")}</small>
-            </div>
-            <form action={signOut}>
-              <button type="submit">Sign out</button>
-            </form>
-          </div>
-        </header>
-        <div className={styles.content}>
-          <AdminFlashAlert saved={params.saved} error={params.error} />
-          <section id="overview" className={styles.welcome}>
-            <div>
-              <p className={styles.eyebrow}>SnowAZ operations</p>
-              <h1>Good day.</h1>
-              <p>One condo, one live calendar, and one clear guest workflow.</p>
-            </div>
-            <div className={styles.liveBadge}>
-              <strong>System online</strong>
-              <span>
-                Changes from guests and staff appear automatically without
-                reloading.
-              </span>
-            </div>
-          </section>
+        <a href="#calendar">
+          <strong>Stay calendar</strong>
+          <span>Check or block dates</span>
+        </a>
+        <Link href="/admin/operations">
+          <strong>Operations &amp; finance</strong>
+          <span>Ledger &amp; date blocks</span>
+        </Link>
+        {staff.role === "admin" ? (
+          <Link href="/admin/prices">
+            <strong>Price management</strong>
+            <span>Update live rates</span>
+          </Link>
+        ) : null}
+      </nav>
+
       <section className={styles.metricsGrid} aria-label="Property summary">
-            {[
-              {
-                label: "Booking requests",
-                value: requests.length,
-                note: "Awaiting admin action",
-              },
-              {
-                label: "Confirmed stays",
-                value: confirmed.length,
-                note: "Verified bookings",
-              },
-              {
-                label: "Arrivals today",
-                value: arrivals,
-                note: "Confirmed arrivals",
-              },
-              {
-                label: "Currently staying",
-                value: staying,
-                note: "Guests in the condo",
-              },
-            ].map((metric) => (
-              <article key={metric.label}>
-                <span>{metric.label}</span>
-                <strong>{metric.value}</strong>
-                <small>{metric.note}</small>
-              </article>
-            ))}
+        {[
+          {
+            label: "Booking requests",
+            value: requests.length,
+            note: "Awaiting admin action",
+          },
+          {
+            label: "Confirmed stays",
+            value: confirmed.length,
+            note: "Verified bookings",
+          },
+          {
+            label: "Arrivals today",
+            value: arrivals,
+            note: "Confirmed arrivals",
+          },
+          {
+            label: "Currently staying",
+            value: staying,
+            note: "Guests in the condo",
+          },
+        ].map((metric) => (
+          <article key={metric.label}>
+            <span>{metric.label}</span>
+            <strong>{metric.value}</strong>
+            <small>{metric.note}</small>
+          </article>
+        ))}
       </section>
-      <Link className={styles.confirmedStaysButton} href="/admin/confirmed">
-        Open confirmed stays <span>{confirmed.length}</span>
-      </Link>
+
       <BookingRequestsPanel enquiries={enquiries} canManage={canManage} />
-          {canManage ? <ManualBookingForm /> : null}
-          <AdminCalendar bookings={enquiries} />
-          <section
-            id="guest-rules"
-            className={styles.adminSectionGrid}
-            aria-label="SnowAZ operating rules"
-          >
-            <article className={styles.compactPanel}>
-              <p className={styles.eyebrow}>Stay rates</p>
-              <h2>1BR or 2BR pricing</h2>
-              <p>
-                Bedroom 1 starts at {formatPhpMinor(prices.bedroom_1_nightly_rate)}/night,
-                Bedroom 2 at {formatPhpMinor(prices.bedroom_2_nightly_rate)}/night, and both bedrooms at {formatPhpMinor(prices.both_bedrooms_nightly_rate)}/night
-                for 4–5 guests, plus {formatPhpMinor(prices.additional_guest_nightly_rate)} for the sixth guest/night.
-              </p>
-              <span>Maximum 6 guests</span>
-            </article>
-            <article className={styles.compactPanel}>
-              <p className={styles.eyebrow}>Deposit policy</p>
-              <h2>{formatPhpMinor(prices.refundable_security_deposit)} refundable security deposit</h2>
-              <p>
-                Verify every payment in MariBank. The security deposit is separate
-                from the guest’s total accommodation payment.
-              </p>
-              <span>Manual bank verification</span>
-            </article>
-            <article className={styles.compactPanel}>
-              <p className={styles.eyebrow}>House rules</p>
-              <h2>Quiet hours: 11 PM–7 AM</h2>
-              <p>
-                Commercial photography is allowed. No smoking inside—the stated
-                penalty is {formatPhpMinor(prices.no_smoking_penalty)}. At checkout, gather towels, discard trash,
-                turn things off, return the keys, and lock up.
-              </p>
-              <span>Rules must be acknowledged</span>
-            </article>
-          </section>
-          <section id="settings" className={styles.compactPanel}>
-            <p className={styles.eyebrow}>Property settings</p>
-            <h2>SnowAZ Staycation</h2>
-            <p>{propertyProfile.address}</p>
-            <span>Single-condo mode · {propertyProfile.timezone}</span>
-          </section>
-        </div>
+      {canManage ? <ManualBookingForm /> : null}
+      <AdminCalendar bookings={enquiries} />
+
+      <section
+        id="guest-rules"
+        className={styles.adminSectionGrid}
+        aria-label="Operating rules"
+      >
+        <article className={styles.compactPanel}>
+          <h2>1BR or 2BR pricing</h2>
+          <p>
+            Bedroom 1 starts at {formatPhpMinor(prices.bedroom_1_nightly_rate)}/night,
+            Bedroom 2 at {formatPhpMinor(prices.bedroom_2_nightly_rate)}/night, and both bedrooms at{" "}
+            {formatPhpMinor(prices.both_bedrooms_nightly_rate)}/night for 4–5 guests, plus{" "}
+            {formatPhpMinor(prices.additional_guest_nightly_rate)} for the sixth guest/night.
+          </p>
+          <span>Maximum 6 guests</span>
+        </article>
+        <article className={styles.compactPanel}>
+          <h2>{formatPhpMinor(prices.refundable_security_deposit)} refundable security deposit</h2>
+          <p>
+            Verify every transfer in the property’s official bank or e-wallet account before
+            confirming. The security deposit is separate from the accommodation total.
+          </p>
+          <span>Manual transfer verification</span>
+        </article>
+        <article className={styles.compactPanel}>
+          <h2>Quiet hours: 11 PM–7 AM</h2>
+          <p>
+            Commercial photography is allowed. No smoking inside—the stated penalty is{" "}
+            {formatPhpMinor(prices.no_smoking_penalty)}. At checkout, gather towels, discard trash,
+            turn things off, return the keys, and lock up.
+          </p>
+          <span>Rules must be acknowledged</span>
+        </article>
       </section>
-    </main>
+
+      <section id="settings" className={styles.compactPanel}>
+        <h2>{propertyProfile.displayName}</h2>
+        <p>{propertyProfile.address}</p>
+        <span>Single-condo mode · {propertyProfile.timezone}</span>
+      </section>
+    </AdminShell>
   );
 }

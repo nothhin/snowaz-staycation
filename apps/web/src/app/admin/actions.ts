@@ -228,6 +228,8 @@ export async function startDepositRequest(
   if (error || !updated)
     return { status: "error", message: "Booking request was not found." };
   revalidatePath("/admin");
+  revalidatePath("/admin/confirmed");
+  revalidatePath("/admin/operations");
   return { status: "success", link: `/deposit/${token}` };
 }
 
@@ -247,9 +249,12 @@ export async function verifyDeposit(
   if (error || !updated)
     return {
       status: "error",
-      message: "A submitted deposit is required before verification.",
+      message:
+        "Could not verify deposit. Confirm the reference was submitted and no overlapping confirmed stay or date block conflicts with these dates.",
     };
   revalidatePath("/admin");
+  revalidatePath("/admin/confirmed");
+  revalidatePath("/admin/operations");
   revalidatePath("/");
   return {
     status: "success",
@@ -292,9 +297,11 @@ export async function recordAndVerifyDeposit(
     return {
       status: "error",
       message:
-        "This payment hold expired or the booking can no longer be confirmed. Check the dates before proceeding.",
+        "Could not confirm this booking. The hold may have expired, the transaction reference may already be used, or the dates now conflict with another confirmed stay.",
     };
   revalidatePath("/admin");
+  revalidatePath("/admin/confirmed");
+  revalidatePath("/admin/operations");
   revalidatePath("/");
   return {
     status: "success",
@@ -332,7 +339,84 @@ export async function markDepositRefunded(
       message: "Only verified deposits can be marked refunded.",
     };
   revalidatePath("/admin");
+  revalidatePath("/admin/confirmed");
+  revalidatePath("/admin/operations");
   return { status: "success", message: "Refund recorded." };
+}
+
+export async function settleDeposit(
+  _state: DepositActionState,
+  formData: FormData,
+): Promise<DepositActionState> {
+  await requireStaff(["manager", "admin"]);
+  const parsed = z
+    .object({
+      bookingId: z.string().uuid(),
+      mode: z.enum(["full_refund", "partial_withhold", "forfeit"]),
+      refundAmountPhp: z.coerce.number().min(0).max(1_000_000).optional(),
+      refundReference: z.string().trim().max(80),
+      reason: z.string().trim().max(240),
+    })
+    .safeParse({
+      bookingId: formData.get("bookingId"),
+      mode: formData.get("mode") || "full_refund",
+      refundAmountPhp: formData.get("refundAmountPhp") || undefined,
+      refundReference: formData.get("refundReference") || "",
+      reason: formData.get("reason") || "",
+    });
+  if (!parsed.success)
+    return { status: "error", message: "Check the settlement amount, reference, and reason." };
+
+  const supabase = await createSupabaseServerClient();
+  if (parsed.data.mode === "full_refund") {
+    if (parsed.data.refundReference.length < 6)
+      return { status: "error", message: "Enter a valid refund reference (at least 6 characters)." };
+    const { data: updated, error } = await supabase.rpc("staff_refund_snowaz_deposit", {
+      target_id: parsed.data.bookingId,
+      refund_reference: parsed.data.refundReference,
+    });
+    if (error || !updated)
+      return { status: "error", message: "Only verified deposits can be marked refunded." };
+    revalidatePath("/admin");
+    revalidatePath("/admin/confirmed");
+    revalidatePath("/admin/operations");
+    revalidatePath("/booking-status");
+    return { status: "success", message: "Full security deposit refund recorded." };
+  }
+
+  const refundMinor =
+    parsed.data.mode === "forfeit"
+      ? 0
+      : Math.round((parsed.data.refundAmountPhp ?? 0) * 100);
+  if (parsed.data.mode === "partial_withhold" && refundMinor <= 0)
+    return { status: "error", message: "Enter a partial refund amount greater than ₱0, or choose Forfeit." };
+  if (refundMinor > 0 && parsed.data.refundReference.length < 6)
+    return { status: "error", message: "Enter a valid bank/e-wallet refund reference (at least 6 characters)." };
+  if (parsed.data.reason.length < 3)
+    return { status: "error", message: "Enter a short reason for withholding or forfeiting the deposit." };
+
+  const { data: updated, error } = await supabase.rpc("staff_settle_snowaz_deposit", {
+    target_id: parsed.data.bookingId,
+    refund_amount_minor: refundMinor,
+    refund_reference: refundMinor > 0 ? parsed.data.refundReference : null,
+    settlement_reason: parsed.data.reason,
+  });
+  if (error || !updated)
+    return {
+      status: "error",
+      message: "Could not settle deposit. Confirm the refund amount does not exceed the held deposit.",
+    };
+  revalidatePath("/admin");
+  revalidatePath("/admin/confirmed");
+  revalidatePath("/admin/operations");
+  revalidatePath("/booking-status");
+  return {
+    status: "success",
+    message:
+      parsed.data.mode === "forfeit"
+        ? "Security deposit marked forfeited."
+        : `Partial deposit refund (₱${(refundMinor / 100).toLocaleString("en-PH")}) recorded.`,
+  };
 }
 
 export async function updateBookingRequestStatus(
@@ -362,6 +446,8 @@ export async function updateBookingRequestStatus(
       message: "This booking can no longer be changed to that status.",
     };
   revalidatePath("/admin");
+  revalidatePath("/admin/confirmed");
+  revalidatePath("/admin/operations");
   revalidatePath("/");
   return {
     status: "success",
@@ -383,6 +469,7 @@ export async function recordRemainingBalance(
       paymentMethod: z.enum(["cash", "bank_transfer", "e_wallet"]),
       paymentReference: z.string().trim().max(80),
       remainingBalanceMinor: z.coerce.number().int().positive(),
+      paymentAmount: z.coerce.number().positive().max(1_000_000).optional(),
       cashTendered: z.coerce.number().min(0).max(1_000_000),
     })
     .safeParse({
@@ -390,6 +477,7 @@ export async function recordRemainingBalance(
       paymentMethod: formData.get("paymentMethod"),
       paymentReference: formData.get("paymentReference") || "",
       remainingBalanceMinor: formData.get("remainingBalanceMinor"),
+      paymentAmount: formData.get("paymentAmount") || undefined,
       cashTendered: formData.get("cashTendered") || 0,
     });
   if (!parsed.success)
@@ -397,15 +485,24 @@ export async function recordRemainingBalance(
       status: "error",
       message: "Choose a payment method and enter valid payment details.",
     };
+  const requestedAmountMinor =
+    parsed.data.paymentAmount !== undefined
+      ? Math.round(parsed.data.paymentAmount * 100)
+      : parsed.data.remainingBalanceMinor;
+  if (requestedAmountMinor <= 0 || requestedAmountMinor > parsed.data.remainingBalanceMinor)
+    return {
+      status: "error",
+      message: "Payment amount must be greater than ₱0 and cannot exceed the remaining balance.",
+    };
   const amountTenderedMinor = Math.round(parsed.data.cashTendered * 100);
   if (
     parsed.data.paymentMethod === "cash" &&
-    amountTenderedMinor < parsed.data.remainingBalanceMinor
+    amountTenderedMinor < requestedAmountMinor
   )
     return {
       status: "error",
       message:
-        "Cash received must be equal to or greater than the remaining balance.",
+        "Cash received must be equal to or greater than the payment amount.",
     };
   if (
     parsed.data.paymentMethod !== "cash" &&
@@ -417,12 +514,12 @@ export async function recordRemainingBalance(
     };
   const reference =
     parsed.data.paymentMethod === "cash"
-      ? `CASH-${Date.now()}`
+      ? `CASH-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
       : parsed.data.paymentReference;
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("staff_record_snowaz_payment", {
     target_id: parsed.data.bookingId,
-    amount_minor: parsed.data.remainingBalanceMinor,
+    amount_minor: requestedAmountMinor,
     payment_method: parsed.data.paymentMethod,
     payment_reference: reference,
   });
@@ -430,7 +527,7 @@ export async function recordRemainingBalance(
     return {
       status: "error",
       message:
-        "The remaining balance could not be recorded. Confirm that the security deposit is verified and an accommodation balance is still due.",
+        "The payment could not be recorded. Confirm that the stay is confirmed and a balance is still due.",
     };
   revalidatePath("/admin");
   revalidatePath("/admin/confirmed");
@@ -438,14 +535,20 @@ export async function recordRemainingBalance(
   revalidatePath("/booking-status");
   const changeMinor =
     parsed.data.paymentMethod === "cash"
-      ? amountTenderedMinor - parsed.data.remainingBalanceMinor
+      ? amountTenderedMinor - requestedAmountMinor
       : 0;
+  const remainingAfterMinor = parsed.data.remainingBalanceMinor - requestedAmountMinor;
+  const paidLabel = `₱${(requestedAmountMinor / 100).toLocaleString("en-PH")}`;
   return {
     status: "success",
     message:
-      changeMinor > 0
-        ? `Full balance recorded. Return ₱${(changeMinor / 100).toLocaleString("en-PH")} change to the guest.`
-        : "Remaining balance recorded. This booking is fully paid.",
+      remainingAfterMinor <= 0
+        ? changeMinor > 0
+          ? `Full balance (${paidLabel}) recorded. Return ₱${(changeMinor / 100).toLocaleString("en-PH")} change to the guest.`
+          : "Remaining balance recorded. This booking is fully paid."
+        : changeMinor > 0
+          ? `Partial payment (${paidLabel}) recorded. Return ₱${(changeMinor / 100).toLocaleString("en-PH")} change. Remaining: ₱${(remainingAfterMinor / 100).toLocaleString("en-PH")}.`
+          : `Partial payment (${paidLabel}) recorded. Remaining balance: ₱${(remainingAfterMinor / 100).toLocaleString("en-PH")}.`,
     changeMinor,
   };
 }
@@ -521,11 +624,13 @@ export async function updateBookingOperations(
       status: "error",
       message: error?.message.includes("unavailable")
         ? "Those dates conflict with a booking or maintenance block."
-        : error?.message.includes("below payments")
-          ? "The repriced total cannot be lower than payments already received."
+        : error?.message.includes("below payments") ||
+            error?.message.includes("booking_requests_balance_payment_valid")
+          ? "The repriced total cannot be lower than payments already received. Reverse or refund the overpayment first."
           : "The booking could not be updated.",
     };
   revalidatePath("/admin");
+  revalidatePath("/admin/confirmed");
   revalidatePath("/admin/operations");
   revalidatePath("/");
   return {

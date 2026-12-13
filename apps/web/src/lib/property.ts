@@ -1,37 +1,47 @@
 export const propertyProfile = {
-  displayName: "SnowAZ Staycation",
-  shortName: "SnowAZ",
-  descriptor: "Condo Rental",
-  tagline: "Relax · Stay · Enjoy",
+  displayName: "The Golden Bloom Cebu",
+  shortName: "The Golden Bloom",
+  descriptor: "Cebu · Condo Staycation",
+  tagline: "Stay · Relax · Feel at Home",
+  logoSrc: "/images/golden-bloom/logo.jpg",
   locationLabel: "Banilad, Mandaue City",
   address: "Unit 1920, 19th Floor, Tower 1, Urban Deca Homes Banilad, A.S. Fortuna, Mandaue City, Cebu",
   timezone: "Asia/Manila",
   currency: "PHP",
   defaultLanguage: "en",
-  phoneDisplay: "+63 995 260 6412",
-  phoneHref: "+639952606412",
-  email: "merryshien.gepitulan@gmail.com",
-  facebookUrl: "https://www.facebook.com/profile.php?id=61592545910229",
-  messengerUrl: "https://m.me/61592545910229",
+  // TODO(handover): Replace with The Golden Bloom's official contact & social links.
+  phoneDisplay: "+63 9XX XXX XXXX",
+  phoneHref: "",
+  email: "hello@thegoldenbloomcebu.com",
+  facebookUrl: "",
+  messengerUrl: "",
+  // TODO(handover): Replace the QR asset in apps/web/src/assets/deposit-qr.png,
+  // update these account details, and set qrReady to true before accepting deposits.
+  depositAccount: {
+    bankName: "Bank / E-Wallet",
+    accountName: "The Golden Bloom Cebu",
+    accountEnding: "XXXX",
+    qrReady: false,
+  },
 } as const;
 
 export const galleryImages = [
-  { src: "/images/snowaz/hero.jpg", alt: "Warm and cozy SnowAZ Staycation living and dining area" },
-  { src: "/images/snowaz/detail.jpg", alt: "Gold and dried-flower interior details at SnowAZ Staycation" },
-  { src: "/images/snowaz/living-room-tv.jpg", alt: "SnowAZ living room TV console with warm accent lighting" },
-  { src: "/images/snowaz/kitchen-wide.jpg", alt: "Fully equipped SnowAZ kitchen with refrigerator and cooking appliances" },
-  { src: "/images/snowaz/kitchen-detail.jpg", alt: "SnowAZ kitchen cabinetry, countertop, and gold pendant lights" },
-  { src: "/images/snowaz/kitchen-updated-wide.jpg", alt: "Updated SnowAZ kitchen with refrigerator, appliances, and blue accent lighting" },
-  { src: "/images/snowaz/kitchen-updated-detail.jpg", alt: "Updated SnowAZ kitchen cabinetry, countertop, and gold pendant lights" },
-  { src: "/images/snowaz/living-room-fireplace.jpg", alt: "SnowAZ living room TV console with fireplace display and warm accent lighting" },
-  { src: "/images/snowaz/living-room-lounge.jpg", alt: "SnowAZ living room lounge with sectional seating and gold wall decor" },
-  { src: "/images/snowaz/kitchen-compact.jpg", alt: "Compact SnowAZ kitchen with refrigerator, cookware, and countertop appliances" },
-  { src: "/images/snowaz/dining-room-gold.jpg", alt: "SnowAZ dining area set for four with gold mirrors and modern lighting" },
-  { src: "/images/snowaz/bathroom-vanity.jpg", alt: "SnowAZ bathroom vanity with illuminated round mirror and decorative plants" },
-  { src: "/images/snowaz/bathroom-shower.jpg", alt: "SnowAZ bathroom with shower, sink, and illuminated vanity mirror" },
-  { src: "/images/snowaz/bedroom-detail.jpg", alt: "SnowAZ bedroom dresser with warm lamp and blue wall art" },
-  { src: "/images/snowaz/bedroom-wide.jpg", alt: "SnowAZ bedroom with daybed, air conditioner, dresser, and warm lighting" },
-  { src: "/images/snowaz/bedroom-window.jpg", alt: "SnowAZ bedroom daybed beside a softly lit window and dresser" },
+  { src: "/images/snowaz/hero.jpg", alt: "Warm and cozy The Golden Bloom Cebu living and dining area" },
+  { src: "/images/snowaz/detail.jpg", alt: "Gold and dried-flower interior details at The Golden Bloom Cebu" },
+  { src: "/images/snowaz/living-room-tv.jpg", alt: "The Golden Bloom living room TV console with warm accent lighting" },
+  { src: "/images/snowaz/kitchen-wide.jpg", alt: "Fully equipped The Golden Bloom kitchen with refrigerator and cooking appliances" },
+  { src: "/images/snowaz/kitchen-detail.jpg", alt: "The Golden Bloom kitchen cabinetry, countertop, and gold pendant lights" },
+  { src: "/images/snowaz/kitchen-updated-wide.jpg", alt: "Updated The Golden Bloom kitchen with refrigerator, appliances, and accent lighting" },
+  { src: "/images/snowaz/kitchen-updated-detail.jpg", alt: "Updated The Golden Bloom kitchen cabinetry, countertop, and gold pendant lights" },
+  { src: "/images/snowaz/living-room-fireplace.jpg", alt: "The Golden Bloom living room TV console with fireplace display and warm accent lighting" },
+  { src: "/images/snowaz/living-room-lounge.jpg", alt: "The Golden Bloom living room lounge with sectional seating and gold wall decor" },
+  { src: "/images/snowaz/kitchen-compact.jpg", alt: "Compact The Golden Bloom kitchen with refrigerator, cookware, and countertop appliances" },
+  { src: "/images/snowaz/dining-room-gold.jpg", alt: "The Golden Bloom dining area set for four with gold mirrors and modern lighting" },
+  { src: "/images/snowaz/bathroom-vanity.jpg", alt: "The Golden Bloom bathroom vanity with illuminated round mirror and decorative plants" },
+  { src: "/images/snowaz/bathroom-shower.jpg", alt: "The Golden Bloom bathroom with shower, sink, and illuminated vanity mirror" },
+  { src: "/images/snowaz/bedroom-detail.jpg", alt: "The Golden Bloom bedroom dresser with warm lamp and wall art" },
+  { src: "/images/snowaz/bedroom-wide.jpg", alt: "The Golden Bloom bedroom with daybed, air conditioner, dresser, and warm lighting" },
+  { src: "/images/snowaz/bedroom-window.jpg", alt: "The Golden Bloom bedroom daybed beside a softly lit window and dresser" },
 ] as const;
 
 export const galleryVideos = [
@@ -39,7 +49,7 @@ export const galleryVideos = [
   { src: "/images/snowaz/kitchen-dining-tour.mp4", label: "Kitchen and dining walkthrough" },
   { src: "/images/snowaz/extended-kitchen-tour.mp4", label: "Extended kitchen tour" },
   { src: "/images/snowaz/extended-dining-tour.mp4", label: "Extended dining room tour" },
-  { src: "/images/snowaz/condo-interior-tour.mp4", label: "SnowAZ condo interior tour" },
+  { src: "/images/snowaz/condo-interior-tour.mp4", label: "The Golden Bloom condo interior tour" },
 ] as const;
 
 export const amenityHighlights = [
@@ -52,7 +62,7 @@ export const amenityHighlights = [
 export const stayHighlights = [
   { title: "Two-bedroom comfort", copy: "A fully furnished two-bedroom condo with a living and dining area, coffee-bar corner, and one bathroom." },
   { title: "For families and friends", copy: "Comfortably arranged for family vacations, group trips, and work-from-home stays of up to 6 guests." },
-  { title: "Easy direct booking", copy: "View the calendar, choose your preferred dates, and send a request directly to SnowAZ." },
+  { title: "Easy direct booking", copy: "View the calendar, choose your preferred dates, and send a request directly to The Golden Bloom." },
 ] as const;
 
 export const unitAmenities = [

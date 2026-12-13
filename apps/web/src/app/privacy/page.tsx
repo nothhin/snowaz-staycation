@@ -3,36 +3,40 @@ import Link from "next/link";
 import { propertyProfile } from "@/lib/property";
 
 export const metadata: Metadata = {
-  title: "Privacy Notice | SnowAZ Staycation",
+  title: "Privacy Notice | The Golden Bloom Cebu",
   description:
-    "How SnowAZ Staycation handles guest and booking-request information.",
+    "How The Golden Bloom Cebu handles guest and booking-request information.",
 };
 
 export default function PrivacyPage() {
   return (
     <main className="legal-shell">
       <header className="legal-header">
-        <Link href="/">SnowAZ Staycation</Link>
+        <Link href="/">{propertyProfile.displayName}</Link>
         <Link href="/#availability">Back to availability</Link>
       </header>
       <article className="legal-content">
         <p className="eyebrow">Guest data and privacy</p>
         <h1>Privacy Notice</h1>
         <p className="legal-updated">
-          Effective and last updated: August 10, 2026
+          Effective and last updated: December 2026
         </p>
         <section>
           <h2>Who is responsible for your information?</h2>
           <p>
-            SnowAZ Staycation is responsible for the guest information submitted
+            {propertyProfile.displayName} is responsible for the guest information submitted
             through this website. You may contact us at{" "}
             <a href={`mailto:${propertyProfile.email}`}>
               {propertyProfile.email}
             </a>
-            ,{" "}
-            <a href={`tel:${propertyProfile.phoneHref}`}>
-              {propertyProfile.phoneDisplay}
-            </a>
+            {propertyProfile.phoneHref ? (
+              <>
+                ,{" "}
+                <a href={`tel:${propertyProfile.phoneHref}`}>
+                  {propertyProfile.phoneDisplay}
+                </a>
+              </>
+            ) : null}
             , or at {propertyProfile.address}.
           </p>
         </section>
@@ -76,7 +80,7 @@ export default function PrivacyPage() {
         <section>
           <h2>Who may receive it?</h2>
           <p>
-            Access is limited to authorized SnowAZ personnel and service
+            Access is limited to authorized {propertyProfile.shortName} personnel and service
             providers that help operate the booking site: Supabase for database
             services and Vercel for website hosting. FormSubmit may process
             booking-notification email details if that notification feature is
@@ -87,11 +91,11 @@ export default function PrivacyPage() {
         <section>
           <h2>Sharing, selling, and marketing</h2>
           <p>
-            SnowAZ does not sell guest information. We do not use
+            {propertyProfile.displayName} does not sell guest information. We do not use
             booking-request details for advertising or marketing without first
             reviewing the purpose, legal basis, notice, and any required
             consent. We may disclose information when legally required or when
-            reasonably necessary to protect guests, SnowAZ, or the property.
+            reasonably necessary to protect guests, {propertyProfile.shortName}, or the property.
           </p>
         </section>
         <section>
@@ -111,7 +115,7 @@ export default function PrivacyPage() {
           <p>
             We retain information only for as long as needed to handle the
             inquiry or stay, maintain appropriate booking and business records,
-            resolve disputes, and meet legal obligations. SnowAZ is finalizing
+            resolve disputes, and meet legal obligations. {propertyProfile.shortName} is finalizing
             its documented retention schedule. You may request deletion, subject
             to records that must be retained for legitimate or legal reasons.
           </p>
@@ -123,7 +127,7 @@ export default function PrivacyPage() {
             processing, access or correct your information, object to or
             withdraw consent for consent-based processing, request erasure or
             blocking where applicable, and raise a complaint with the National
-            Privacy Commission. Contact SnowAZ first using the details above so
+            Privacy Commission. Contact {propertyProfile.shortName} first using the details above so
             we can verify and respond to your request.
           </p>
         </section>

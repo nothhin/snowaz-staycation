@@ -146,10 +146,10 @@ export default function BookingModal({
             <h2 id={titleId}>Complete your security deposit.</h2>
             <p>
               Your booking reference is{" "}
-              <strong>{state.bookingReference}</strong>. Pay the required {formatPhpMinor(prices.refundable_security_deposit)}
-              refundable security deposit below, then submit the bank reference for SnowAZ
+              <strong>{state.bookingReference}</strong>. Pay the required {formatPhpMinor(prices.refundable_security_deposit)}{" "}
+              refundable security deposit below, then submit the transfer reference for {propertyProfile.shortName}{" "}
               verification. Payment does not confirm the reservation until it is
-              verified in MariBank.
+              verified by the host.
             </p>
             <BookingPriceReceipt
               checkIn={selectedCheckIn}
@@ -159,13 +159,22 @@ export default function BookingModal({
               excessCheckoutHours={excessCheckoutHours}
             />
             <div className="booking-success-qr">
-              <Image
-                src={qrImage}
-                alt="MariBank InstaPay QR for Merry Shien Gepitulan, account ending 5650"
-                sizes="(max-width: 520px) 82vw, 330px"
-              />
-              <strong>Merry Shien Gepitulan</strong>
-              <small>MariBank · account ending 5650 · exactly {formatPhpMinor(prices.refundable_security_deposit)}</small>
+              {propertyProfile.depositAccount.qrReady ? (
+                <>
+                  <Image
+                    src={qrImage}
+                    alt={`${propertyProfile.depositAccount.bankName} QR for ${propertyProfile.depositAccount.accountName}, account ending ${propertyProfile.depositAccount.accountEnding}`}
+                    sizes="(max-width: 520px) 82vw, 330px"
+                  />
+                  <strong>{propertyProfile.depositAccount.accountName}</strong>
+                  <small>{propertyProfile.depositAccount.bankName} · account ending {propertyProfile.depositAccount.accountEnding} · exactly {formatPhpMinor(prices.refundable_security_deposit)}</small>
+                </>
+              ) : (
+                <>
+                  <strong>Payment QR being updated</strong>
+                  <small>Contact {propertyProfile.displayName} directly to confirm the official deposit account before sending {formatPhpMinor(prices.refundable_security_deposit)}.</small>
+                </>
+              )}
             </div>
             <Link
               className="booking-deposit-link"
@@ -178,7 +187,7 @@ export default function BookingModal({
                 type="button"
                 onClick={async () => {
                   await navigator.clipboard.writeText(
-                    `Hello SnowAZ! My booking reference is ${state.bookingReference}. I paid the ${formatPhpMinor(prices.refundable_security_deposit)} refundable security deposit and I am attaching my receipt for verification.`,
+                    `Hello ${propertyProfile.shortName}! My booking reference is ${state.bookingReference}. I paid the ${formatPhpMinor(prices.refundable_security_deposit)} refundable security deposit and I am attaching my receipt for verification.`,
                   );
                   setCopied(true);
                 }}
@@ -187,20 +196,24 @@ export default function BookingModal({
                   ? "Message copied—paste in Messenger"
                   : "Copy receipt message"}
               </button>
-              <a
-                href={propertyProfile.messengerUrl}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => {
-                  void navigator.clipboard.writeText(
-                    `Hello SnowAZ! My booking reference is ${state.bookingReference}. I paid the ${formatPhpMinor(prices.refundable_security_deposit)} refundable security deposit and I am attaching my receipt for verification.`,
-                  );
-                  setCopied(true);
-                }}
-              >
-                Open Messenger and attach receipt
-              </a>
-              <a href={`tel:${propertyProfile.phoneHref}`}>Call SnowAZ</a>
+              {propertyProfile.messengerUrl ? (
+                <a
+                  href={propertyProfile.messengerUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => {
+                    void navigator.clipboard.writeText(
+                      `Hello ${propertyProfile.shortName}! My booking reference is ${state.bookingReference}. I paid the ${formatPhpMinor(prices.refundable_security_deposit)} refundable security deposit and I am attaching my receipt for verification.`,
+                    );
+                    setCopied(true);
+                  }}
+                >
+                  Open Messenger and attach receipt
+                </a>
+              ) : null}
+              {propertyProfile.phoneHref ? (
+                <a href={`tel:${propertyProfile.phoneHref}`}>Call {propertyProfile.shortName}</a>
+              ) : null}
             </div>
             <small className="booking-deadline">
                     Complete the transfer and submit its reference within 24 hours or
@@ -214,7 +227,7 @@ export default function BookingModal({
           <>
             <div className="booking-modal-heading">
               <p className="eyebrow">Request a reservation</p>
-              <h2 id={titleId}>Plan your SnowAZ stay.</h2>
+              <h2 id={titleId}>Plan your {propertyProfile.shortName} stay.</h2>
               <p>
                 No payment is collected here. This form sends an availability
                 request only.
@@ -357,7 +370,7 @@ export default function BookingModal({
                     required
                   />
                   <small>
-                    SnowAZ will call this number about your request.
+                    {propertyProfile.shortName} will call this number about your request.
                   </small>
                 </label>
               </div>
@@ -367,7 +380,7 @@ export default function BookingModal({
                   name="specialRequests"
                   rows={3}
                   maxLength={1000}
-                  placeholder="Arrival time, parking request, celebration, or anything SnowAZ should know"
+                  placeholder={`Arrival time, parking request, celebration, or anything ${propertyProfile.shortName} should know`}
                 />
               </label>
               <div className="booking-policy-summary">
@@ -380,15 +393,14 @@ export default function BookingModal({
                   <li>Quiet hours are from 11:00 PM to 7:00 AM.</li>
                   <li>No smoking inside the unit; a {formatPhpMinor(prices.no_smoking_penalty)} penalty applies.</li>
                   <li>
-                    Payment remains pending until SnowAZ verifies it in
-                    MariBank.
+                    Payment remains pending until {propertyProfile.shortName} verifies it.
                   </li>
                 </ul>
               </div>
               <label className="booking-modal-consent">
                 <input name="consent" type="checkbox" required />
                 <span>
-                  I agree that SnowAZ may use my contact and stay details to
+                  I agree that {propertyProfile.displayName} may use my contact and stay details to
                   respond to this request. I have read the{" "}
                   <Link href="/privacy">Privacy Notice</Link>,{" "}
                   <Link href="/cookies">Cookie Notice</Link>, and booking notes

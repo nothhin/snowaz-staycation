@@ -2,18 +2,18 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "SnowAZ Staycation",
-    short_name: "SnowAZ",
+    name: "The Golden Bloom Cebu",
+    short_name: "Golden Bloom",
     description:
-      "Book the SnowAZ Staycation condo at Urban Deca Homes Banilad, Mandaue City.",
+      "Stay, relax, and feel at home at The Golden Bloom Cebu — Urban Deca Homes Banilad, Mandaue City.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f7f1e8",
-    theme_color: "#a77a4b",
+    background_color: "#fbf6ef",
+    theme_color: "#b78a43",
     icons: [
       {
-        src: "/images/snowaz/logo.jpg",
-        sizes: "1200x1200",
+        src: "/images/golden-bloom/logo.jpg",
+        sizes: "1024x1024",
         type: "image/jpeg",
         purpose: "any",
       },

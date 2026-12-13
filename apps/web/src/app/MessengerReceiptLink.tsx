@@ -6,6 +6,12 @@ import { showSuccess } from "@/lib/sweetalert";
 
 export function MessengerReceiptLink({ message, className, label = "Open Messenger and send receipt" }: { message: string; className?: string; label?: string }) {
   const [copied, setCopied] = useState(false);
+  if (!propertyProfile.messengerUrl) {
+    return <div className={className}>
+      <button type="button" onClick={() => { void navigator.clipboard.writeText(message).then(() => { setCopied(true); void showSuccess("Message copied. Send it to the host with your receipt."); }); }}>{copied ? "Message copied" : "Copy receipt message"}</button>
+      <small>{copied ? "Message copied—send it to the host along with your receipt screenshot." : "Copy your prepared booking message and send it to the host with your receipt."}</small>
+    </div>;
+  }
   return <div className={className}>
     <a href={propertyProfile.messengerUrl} target="_blank" rel="noreferrer" onClick={() => { void navigator.clipboard.writeText(message).then(() => { setCopied(true); void showSuccess("Message copied. Paste it in Messenger."); }); }}>{label}</a>
     <small>{copied ? "Message copied—paste it in Messenger, then attach your receipt screenshot." : "This copies your booking message. Paste it in Messenger and attach the receipt screenshot."}</small>
