@@ -1,55 +1,167 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { formatPhpMinor, type PriceKey } from "@casa-marga/shared/pricing";
 import { confirmAction, showError, showSuccess } from "@/lib/sweetalert";
 import { updatePrice, type PriceActionState } from "./actions";
 import styles from "../admin.module.css";
 
-export type PriceRow = { key: PriceKey; amount_minor: number; version: number; updated_at: string; updated_by_email?: string | null };
+export type PriceRow = {
+  key: PriceKey;
+  amount_minor: number;
+  version: number;
+  updated_at: string;
+  updated_by_email?: string | null;
+};
+
+const positiveRequiredKeys = new Set<PriceKey>([
+  "refundable_security_deposit",
+  "bedroom_1_nightly_rate",
+  "bedroom_2_nightly_rate",
+  "both_bedrooms_nightly_rate",
+]);
+
 const descriptors: Record<PriceKey, [string, string, string]> = {
   bedroom_1_nightly_rate: ["Bedroom 1", "1–2 guests", "per night"],
   bedroom_2_nightly_rate: ["Bedroom 2", "2 guests; third guest fee applies", "per night"],
   both_bedrooms_nightly_rate: ["Both bedrooms", "4–5 guests", "per night"],
-  additional_guest_nightly_rate: ["Additional guest", "Bedroom 2 third guest or both bedrooms sixth guest", "per guest/night"],
+  additional_guest_nightly_rate: [
+    "Additional guest",
+    "Bedroom 2 third guest or both bedrooms sixth guest",
+    "per guest/night",
+  ],
   car_parking_nightly_rate: ["Car parking", "Optional overnight parking", "per night"],
   motorcycle_parking_nightly_rate: ["Motorcycle parking", "Optional overnight parking", "per night"],
   early_checkin_hourly_rate: ["Early check-in", "Subject to availability", "per hour"],
-  late_checkout_hourly_rate: ["Late checkout", "Up to three hours, subject to availability", "per hour"],
-  refundable_security_deposit: ["Refundable security deposit", "Held separately from accommodation", "per booking"],
+  late_checkout_hourly_rate: [
+    "Late checkout",
+    "Up to three hours, subject to availability",
+    "per hour",
+  ],
+  refundable_security_deposit: [
+    "Refundable security deposit",
+    "Held separately from accommodation",
+    "per booking",
+  ],
   no_smoking_penalty: ["No-smoking penalty", "House-rule penalty", "per violation"],
 };
 
 function PriceCard({ row, editable }: { row: PriceRow; editable: boolean }) {
+  const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [amount, setAmount] = useState((row.amount_minor / 100).toFixed(2));
-  const [state, action, pending] = useActionState(updatePrice, { status: "idle", message: "" } satisfies PriceActionState);
+  const [state, action, pending] = useActionState(updatePrice, {
+    status: "idle",
+    message: "",
+  } satisfies PriceActionState);
+
   useEffect(() => {
-    if (state.status === "success") { void showSuccess(state.message); window.location.reload(); }
-    if (state.status === "error") void showError(state.message);
-  }, [state]);
+    if (state.status === "success") {
+      void showSuccess(state.message);
+      router.refresh();
+    }
+    if (state.status === "error") {
+      void showError(state.message);
+    }
+  }, [state, router]);
+
   const [name, description, unit] = descriptors[row.key];
-  return <article className={styles.priceManageCard}>
-    <div><small>{unit} · PHP</small><h2>{name}</h2><p>{description}</p></div>
-    <strong>{formatPhpMinor(row.amount_minor)}</strong>
-    <small>Updated {new Date(row.updated_at).toLocaleString("en-PH")}{row.updated_by_email ? ` · ${row.updated_by_email}` : ""}</small>
-    {editable && !editing ? <button type="button" onClick={() => setEditing(true)}>Edit price</button> : null}
-    {editing ? <form action={action} onSubmit={async event => {
-      const form = event.currentTarget;
-      if (form.dataset.confirmed === "yes") return;
-      event.preventDefault();
-      const confirmed = await confirmAction(`Change ${name}?`, `${formatPhpMinor(row.amount_minor)} → ${formatPhpMinor(Math.round(Number(amount) * 100))}. This applies to new bookings only.`, "Save new price");
-      if (confirmed) { form.dataset.confirmed = "yes"; form.requestSubmit(); }
-    }}>
-      <input type="hidden" name="key" value={row.key} /><input type="hidden" name="version" value={row.version} />
-      <label>New price (PHP)<input name="amount" type="number" min="0" max="999999.99" step="0.01" required value={amount} onChange={event => setAmount(event.target.value)} /></label>
-      <p>Preview: {Number.isFinite(Number(amount)) ? formatPhpMinor(Math.round(Number(amount) * 100)) : "Enter an amount"} {unit}</p>
-      <label>Reason (optional)<input name="note" maxLength={300} placeholder="Reason for this change" /></label>
-      <div><button type="button" disabled={pending} onClick={() => setEditing(false)}>Cancel</button><button type="submit" disabled={pending || amount.trim() === ""}>{pending ? "Saving…" : "Review and save"}</button></div>
-    </form> : null}
-  </article>;
+  const minPhp = positiveRequiredKeys.has(row.key) ? 1 : 0;
+  const parsedMinor = Number.isFinite(Number(amount)) ? Math.round(Number(amount) * 100) : NaN;
+  const unchanged = Number.isFinite(parsedMinor) && parsedMinor === row.amount_minor;
+
+  return (
+    <article className={styles.priceManageCard}>
+      <div>
+        <small>{unit} · PHP</small>
+        <h2>{name}</h2>
+        <p>{description}</p>
+      </div>
+      <strong>{formatPhpMinor(row.amount_minor)}</strong>
+      <small>
+        Updated {new Date(row.updated_at).toLocaleString("en-PH")}
+        {row.updated_by_email ? ` · ${row.updated_by_email}` : ""}
+      </small>
+      {editable && !editing ? (
+        <button
+          type="button"
+          onClick={() => {
+            setAmount((row.amount_minor / 100).toFixed(2));
+            setEditing(true);
+          }}
+        >
+          Edit price
+        </button>
+      ) : null}
+      {editing ? (
+        <form
+          action={action}
+          onSubmit={async (event) => {
+            const form = event.currentTarget;
+            if (form.dataset.confirmed === "yes") {
+              delete form.dataset.confirmed;
+              return;
+            }
+            event.preventDefault();
+            if (unchanged) {
+              void showError("Enter a different price before saving.");
+              return;
+            }
+            const confirmed = await confirmAction(
+              `Change ${name}?`,
+              `${formatPhpMinor(row.amount_minor)} → ${formatPhpMinor(parsedMinor)}. This applies to new bookings only.`,
+              "Save new price",
+            );
+            if (confirmed) {
+              form.dataset.confirmed = "yes";
+              form.requestSubmit();
+            }
+          }}
+        >
+          <input type="hidden" name="key" value={row.key} />
+          <input type="hidden" name="version" value={row.version} />
+          <label>
+            New price (PHP)
+            <input
+              name="amount"
+              type="number"
+              min={minPhp}
+              max="999999.99"
+              step="0.01"
+              required
+              value={amount}
+              onChange={(event) => setAmount(event.target.value)}
+            />
+          </label>
+          <p>
+            Preview:{" "}
+            {Number.isFinite(parsedMinor) ? formatPhpMinor(parsedMinor) : "Enter an amount"} {unit}
+          </p>
+          <label>
+            Reason (optional)
+            <input name="note" maxLength={300} placeholder="Reason for this change" />
+          </label>
+          <div>
+            <button type="button" disabled={pending} onClick={() => setEditing(false)}>
+              Cancel
+            </button>
+            <button type="submit" disabled={pending || amount.trim() === "" || unchanged}>
+              {pending ? "Saving…" : "Review and save"}
+            </button>
+          </div>
+        </form>
+      ) : null}
+    </article>
+  );
 }
 
 export function PriceEditor({ rows, editable }: { rows: PriceRow[]; editable: boolean }) {
-  return <div className={styles.priceManageGrid}>{rows.map(row => <PriceCard key={row.key} row={row} editable={editable} />)}</div>;
+  return (
+    <div className={styles.priceManageGrid}>
+      {rows.map((row) => (
+        <PriceCard key={`${row.key}-${row.version}-${row.amount_minor}`} row={row} editable={editable} />
+      ))}
+    </div>
+  );
 }

@@ -163,13 +163,33 @@ function BookingModal({
             <form action={editAction} className={styles.operationsForm}>
               <div>
                 <p className={styles.eyebrow}>Stay details</p>
-                <h3>Edit, reprice, or update status</h3>
+                <h3>
+                  {["pending", "contacted"].includes(booking.bookingStatus)
+                    ? "Edit, reprice, or update status"
+                    : "Update stay status & guest ID"}
+                </h3>
               </div>
               <input type="hidden" name="bookingId" value={booking.id} />
+              {!["pending", "contacted"].includes(booking.bookingStatus) ? (
+                <>
+                  <input type="hidden" name="excessCheckoutHours" value={String(booking.excessCheckoutHours ?? 0)} />
+                  <input type="hidden" name="checkIn" value={booking.checkIn} />
+                  <input type="hidden" name="checkOut" value={booking.checkOut} />
+                  <input type="hidden" name="guests" value={booking.guestCount} />
+                  <input type="hidden" name="bedroom" value={booking.bedroomChoice} />
+                  <small>
+                    Dates, guests, bedroom, and late-checkout are locked on confirmed stays to protect the agreed price.
+                  </small>
+                </>
+              ) : null}
               <div className={styles.operationsFieldGrid}>
                 <label>
                   <span>Excess checkout time</span>
-                  <select name="excessCheckoutHours" defaultValue={String(booking.excessCheckoutHours ?? 0)}>
+                  <select
+                    name="excessCheckoutHours"
+                    defaultValue={String(booking.excessCheckoutHours ?? 0)}
+                    disabled={!["pending", "contacted"].includes(booking.bookingStatus)}
+                  >
                     <option value="0">None</option>{[1,2,3].map(hours => <option key={hours} value={hours}>{hours} hour{hours>1?"s":""} — {formatPhpMinor(hours*prices.late_checkout_hourly_rate)}</option>)}
                   </select>
                   <small>More than 3 hours requires a half-day or additional-night quote.</small>
@@ -180,6 +200,7 @@ function BookingModal({
                     name="checkIn"
                     type="date"
                     defaultValue={booking.checkIn}
+                    disabled={!["pending", "contacted"].includes(booking.bookingStatus)}
                     required
                   />
                 </label>
@@ -189,6 +210,7 @@ function BookingModal({
                     name="checkOut"
                     type="date"
                     defaultValue={booking.checkOut}
+                    disabled={!["pending", "contacted"].includes(booking.bookingStatus)}
                     required
                   />
                 </label>
@@ -205,12 +227,17 @@ function BookingModal({
                     min="1"
                     max={Math.max(6, booking.guestCount)}
                     defaultValue={booking.guestCount}
+                    disabled={!["pending", "contacted"].includes(booking.bookingStatus)}
                     required
                   />
                 </label>
                 <label>
                   <span>Bedroom</span>
-                  <select name="bedroom" defaultValue={booking.bedroomChoice}>
+                  <select
+                    name="bedroom"
+                    defaultValue={booking.bedroomChoice}
+                    disabled={!["pending", "contacted"].includes(booking.bookingStatus)}
+                  >
                     <option value="bedroom_1">Bedroom 1</option>
                     <option value="bedroom_2">Bedroom 2</option>
                     <option value="both_bedrooms">Both bedrooms</option>

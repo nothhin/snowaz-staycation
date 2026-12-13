@@ -623,11 +623,15 @@ export async function updateBookingOperations(
     return {
       status: "error",
       message: error?.message.includes("unavailable")
-        ? "Those dates conflict with a booking or maintenance block."
-        : error?.message.includes("below payments") ||
-            error?.message.includes("booking_requests_balance_payment_valid")
-          ? "The repriced total cannot be lower than payments already received. Reverse or refund the overpayment first."
-          : "The booking could not be updated.",
+        ? error?.message.includes("late checkout")
+          ? "Late checkout is unavailable because another guest checks in on this checkout date."
+          : "Those dates conflict with a booking or maintenance block."
+        : error?.message.includes("confirmed booking price is locked")
+          ? "Dates, guests, bedroom, and late-checkout are locked on confirmed bookings to protect the agreed price. Update stay status or ID only, or record an adjustment."
+          : error?.message.includes("below payments") ||
+              error?.message.includes("booking_requests_balance_payment_valid")
+            ? "The repriced total cannot be lower than payments already received. Reverse or refund the overpayment first."
+            : "The booking could not be updated.",
     };
   revalidatePath("/admin");
   revalidatePath("/admin/confirmed");
