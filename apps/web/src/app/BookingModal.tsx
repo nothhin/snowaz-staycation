@@ -9,7 +9,7 @@ import {
   type BookingActionState,
 } from "./book/actions";
 import { propertyProfile } from "@/lib/property";
-import qrImage from "@/assets/maribank-deposit-qr.png";
+import qrImage from "@/assets/golden-bloom-deposit-qr.jpg";
 import { showError, showSuccess } from "@/lib/sweetalert";
 import { RememberBooking, rememberBooking } from "./BookingMemory";
 import BookingPriceReceipt from "./BookingPriceReceipt";
@@ -163,11 +163,17 @@ export default function BookingModal({
                 <>
                   <Image
                     src={qrImage}
-                    alt={`${propertyProfile.depositAccount.bankName} QR for ${propertyProfile.depositAccount.accountName}, account ending ${propertyProfile.depositAccount.accountEnding}`}
+                    alt={`${propertyProfile.depositAccount.bankName} QR for ${propertyProfile.depositAccount.accountName}`}
                     sizes="(max-width: 520px) 82vw, 330px"
                   />
                   <strong>{propertyProfile.depositAccount.accountName}</strong>
-                  <small>{propertyProfile.depositAccount.bankName} · account ending {propertyProfile.depositAccount.accountEnding} · exactly {formatPhpMinor(prices.refundable_security_deposit)}</small>
+                  <small>
+                    {propertyProfile.depositAccount.bankName}
+                    {propertyProfile.depositAccount.accountEnding
+                      ? ` · account ending ${propertyProfile.depositAccount.accountEnding}`
+                      : ""}
+                    {" "}· exactly {formatPhpMinor(prices.refundable_security_deposit)}
+                  </small>
                 </>
               ) : (
                 <>

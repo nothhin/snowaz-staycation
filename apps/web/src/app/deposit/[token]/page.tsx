@@ -7,7 +7,7 @@ import {
 } from "@/lib/server/deposit-token";
 import { createPublicSupabaseClient } from "@/lib/supabase/public-server";
 import { propertyProfile } from "@/lib/property";
-import qrImage from "@/assets/maribank-deposit-qr.png";
+import qrImage from "@/assets/golden-bloom-deposit-qr.jpg";
 import { MessengerReceiptLink } from "../../MessengerReceiptLink";
 import { ForgetBookingIfMatches, RememberBooking } from "../../BookingMemory";
 import { BookingReferenceCard } from "../../BookingReferenceCard";
@@ -171,8 +171,16 @@ export default async function DepositPage({
                   <li>Open your bank or e-wallet and scan the {propertyProfile.depositAccount.bankName} QR.</li>
                   <li>
                     Confirm the recipient is{" "}
-                    <strong>{propertyProfile.depositAccount.accountName}</strong>, {propertyProfile.depositAccount.bankName} account
-                    ending in <strong>{propertyProfile.depositAccount.accountEnding}</strong>.
+                    <strong>{propertyProfile.depositAccount.accountName}</strong>
+                    {propertyProfile.depositAccount.accountEnding ? (
+                      <>
+                        , {propertyProfile.depositAccount.bankName} account ending in{" "}
+                        <strong>{propertyProfile.depositAccount.accountEnding}</strong>
+                      </>
+                    ) : (
+                      <> via {propertyProfile.depositAccount.bankName}</>
+                    )}
+                    .
                   </li>
                   <li>
                     Enter exactly <strong>{php.format(request.depositAmountMinor / 100)}</strong> and complete the
@@ -198,14 +206,14 @@ export default async function DepositPage({
               <div className={styles.qr}>
                 <Image
                   src={qrImage}
-                  alt={`${propertyProfile.depositAccount.bankName} QR for ${propertyProfile.depositAccount.accountName}, account ending ${propertyProfile.depositAccount.accountEnding}`}
+                  alt={`${propertyProfile.depositAccount.bankName} QR for ${propertyProfile.depositAccount.accountName}`}
                   priority
                   sizes="(max-width: 520px) 86vw, 420px"
                 />
                 <a
                   className={styles.downloadQr}
                   href={qrImage.src}
-                  download="The-Golden-Bloom-deposit-QR.png"
+                  download="The-Golden-Bloom-InstaPay-QR.jpg"
                 >
                   Download QR code
                 </a>

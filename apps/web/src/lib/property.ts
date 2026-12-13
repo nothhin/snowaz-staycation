@@ -18,10 +18,10 @@ export const propertyProfile = {
   // TODO(handover): Replace the QR asset in apps/web/src/assets/deposit-qr.png,
   // update these account details, and set qrReady to true before accepting deposits.
   depositAccount: {
-    bankName: "Bank / E-Wallet",
+    bankName: "InstaPay",
     accountName: "The Golden Bloom Cebu",
-    accountEnding: "XXXX",
-    qrReady: false,
+    accountEnding: "",
+    qrReady: true,
   },
 } as const;
 
