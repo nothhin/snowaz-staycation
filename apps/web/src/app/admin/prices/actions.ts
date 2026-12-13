@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { priceKeys, type PriceKey } from "@casa-marga/shared/pricing";
 import { requireStaff } from "@/lib/server/admin-auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -70,6 +70,7 @@ export async function updatePrice(
     };
   }
 
+  revalidateTag("pricing", "max");
   revalidatePath("/");
   revalidatePath("/book");
   revalidatePath("/admin");

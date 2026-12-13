@@ -30,14 +30,16 @@ export default async function AdminDashboard({
 }: {
   searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
-  const staff = await requireStaff();
-  const [{ prices }, liveSettings] = await Promise.all([
+  const [staff, params, supabase] = await Promise.all([
+    requireStaff(),
+    searchParams,
+    createSupabaseServerClient(),
+  ]);
+  const [{ prices }, liveSettings, { data, error }] = await Promise.all([
     getActivePricing(),
     getLivePropertySettings(),
+    supabase.rpc("get_snowaz_admin_dashboard"),
   ]);
-  const params = await searchParams;
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.rpc("get_snowaz_admin_dashboard");
   if (error || !data) throw new Error("Admin data is unavailable.");
   const { enquiries } = data as DashboardData;
   const now = new Date();

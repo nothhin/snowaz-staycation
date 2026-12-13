@@ -2,7 +2,7 @@
 
 import { createDatabase, auditLog, roomTypes, rooms } from "@casa-marga/db";
 import { eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireStaff } from "@/lib/server/admin-auth";
@@ -833,6 +833,7 @@ export async function updatePropertySettings(
     return { status: "error", message: "Property settings could not be saved." };
   }
 
+  revalidateTag("property-settings", "max");
   revalidatePath("/");
   revalidatePath("/book");
   revalidatePath("/admin");

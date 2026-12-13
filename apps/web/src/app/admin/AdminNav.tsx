@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -152,21 +153,37 @@ export function AdminNav({
       {navGroups.map((group) => (
         <div key={group.title} data-nav-group={group.title}>
           <p className={groupLabelClassName}>{group.title}</p>
-          {group.items.map((item) => (
-            <a
-              className={active === item.id ? activeClassName : undefined}
-              href={item.href}
-              key={item.id}
-            >
-              <NavIcon name={item.icon} />
-              <span>{item.label}</span>
-              {item.id === "booking-requests" &&
-              typeof pendingCount === "number" &&
-              pendingCount > 0 ? (
-                <em className={badgeClassName}>{pendingCount}</em>
-              ) : null}
-            </a>
-          ))}
+          {group.items.map((item) => {
+            const isRoute = !item.href.includes("#");
+            const content = (
+              <>
+                <NavIcon name={item.icon} />
+                <span>{item.label}</span>
+                {item.id === "booking-requests" &&
+                typeof pendingCount === "number" &&
+                pendingCount > 0 ? (
+                  <em className={badgeClassName}>{pendingCount}</em>
+                ) : null}
+              </>
+            );
+            return isRoute ? (
+              <Link
+                className={active === item.id ? activeClassName : undefined}
+                href={item.href}
+                key={item.id}
+              >
+                {content}
+              </Link>
+            ) : (
+              <a
+                className={active === item.id ? activeClassName : undefined}
+                href={item.href}
+                key={item.id}
+              >
+                {content}
+              </a>
+            );
+          })}
         </div>
       ))}
     </nav>
@@ -243,22 +260,39 @@ export function AdminMobileNav({
               {navGroups.map((group) => (
                 <div key={group.title}>
                   <p className={classes.groupLabel}>{group.title}</p>
-                  {group.items.map((item) => (
-                    <a
-                      className={active === item.id ? classes.active : undefined}
-                      href={item.href}
-                      key={item.id}
-                      onClick={() => setOpen(false)}
-                    >
-                      <NavIcon name={item.icon} />
-                      <span>{item.label}</span>
-                      {item.id === "booking-requests" &&
-                      typeof pendingCount === "number" &&
-                      pendingCount > 0 ? (
-                        <em className={classes.badge}>{pendingCount}</em>
-                      ) : null}
-                    </a>
-                  ))}
+                  {group.items.map((item) => {
+                    const isRoute = !item.href.includes("#");
+                    const content = (
+                      <>
+                        <NavIcon name={item.icon} />
+                        <span>{item.label}</span>
+                        {item.id === "booking-requests" &&
+                        typeof pendingCount === "number" &&
+                        pendingCount > 0 ? (
+                          <em className={classes.badge}>{pendingCount}</em>
+                        ) : null}
+                      </>
+                    );
+                    return isRoute ? (
+                      <Link
+                        className={active === item.id ? classes.active : undefined}
+                        href={item.href}
+                        key={item.id}
+                        onClick={() => setOpen(false)}
+                      >
+                        {content}
+                      </Link>
+                    ) : (
+                      <a
+                        className={active === item.id ? classes.active : undefined}
+                        href={item.href}
+                        key={item.id}
+                        onClick={() => setOpen(false)}
+                      >
+                        {content}
+                      </a>
+                    );
+                  })}
                 </div>
               ))}
             </nav>
