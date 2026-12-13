@@ -26,7 +26,7 @@ export const propertyProfile = {
 } as const;
 
 export const galleryImages = [
-  { src: "/images/snowaz/hero.jpg", alt: "Warm and cozy The Golden Bloom Cebu living and dining area" },
+  { src: "/images/snowaz/living-room-lounge.jpg", alt: "The Golden Bloom living room lounge with sectional seating and gold wall decor" },
   { src: "/images/snowaz/detail.jpg", alt: "Gold and dried-flower interior details at The Golden Bloom Cebu" },
   { src: "/images/snowaz/living-room-tv.jpg", alt: "The Golden Bloom living room TV console with warm accent lighting" },
   { src: "/images/snowaz/kitchen-wide.jpg", alt: "Fully equipped The Golden Bloom kitchen with refrigerator and cooking appliances" },
@@ -34,7 +34,6 @@ export const galleryImages = [
   { src: "/images/snowaz/kitchen-updated-wide.jpg", alt: "Updated The Golden Bloom kitchen with refrigerator, appliances, and accent lighting" },
   { src: "/images/snowaz/kitchen-updated-detail.jpg", alt: "Updated The Golden Bloom kitchen cabinetry, countertop, and gold pendant lights" },
   { src: "/images/snowaz/living-room-fireplace.jpg", alt: "The Golden Bloom living room TV console with fireplace display and warm accent lighting" },
-  { src: "/images/snowaz/living-room-lounge.jpg", alt: "The Golden Bloom living room lounge with sectional seating and gold wall decor" },
   { src: "/images/snowaz/kitchen-compact.jpg", alt: "Compact The Golden Bloom kitchen with refrigerator, cookware, and countertop appliances" },
   { src: "/images/snowaz/dining-room-gold.jpg", alt: "The Golden Bloom dining area set for four with gold mirrors and modern lighting" },
   { src: "/images/snowaz/bathroom-vanity.jpg", alt: "The Golden Bloom bathroom vanity with illuminated round mirror and decorative plants" },
