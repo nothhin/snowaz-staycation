@@ -781,3 +781,110 @@ export async function manageDateBlock(
       : "Dates blocked from new bookings.",
   };
 }
+
+
+export async function updatePropertySettings(
+  _state: OperationActionState,
+  formData: FormData,
+): Promise<OperationActionState> {
+  await requireStaff(["admin"]);
+  const parsed = z
+    .object({
+      phoneDisplay: z.string().trim().max(40),
+      phoneHref: z.string().trim().max(30),
+      email: z.string().trim().max(254),
+      facebookUrl: z.string().trim().max(300),
+      messengerUrl: z.string().trim().max(300),
+      depositBankName: z.string().trim().max(80),
+      depositAccountName: z.string().trim().max(120),
+      depositAccountEnding: z.string().trim().max(12),
+      depositQrReady: z.boolean(),
+    })
+    .safeParse({
+      phoneDisplay: String(formData.get("phoneDisplay") ?? ""),
+      phoneHref: String(formData.get("phoneHref") ?? ""),
+      email: String(formData.get("email") ?? ""),
+      facebookUrl: String(formData.get("facebookUrl") ?? ""),
+      messengerUrl: String(formData.get("messengerUrl") ?? ""),
+      depositBankName: String(formData.get("depositBankName") ?? ""),
+      depositAccountName: String(formData.get("depositAccountName") ?? ""),
+      depositAccountEnding: String(formData.get("depositAccountEnding") ?? ""),
+      depositQrReady: formData.get("depositQrReady") === "on",
+    });
+
+  if (!parsed.success) {
+    return { status: "error", message: "Check the property settings fields and try again." };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("staff_update_golden_bloom_property_settings", {
+    p_phone_display: parsed.data.phoneDisplay,
+    p_phone_href: parsed.data.phoneHref,
+    p_email: parsed.data.email,
+    p_facebook_url: parsed.data.facebookUrl,
+    p_messenger_url: parsed.data.messengerUrl,
+    p_deposit_bank_name: parsed.data.depositBankName,
+    p_deposit_account_name: parsed.data.depositAccountName,
+    p_deposit_account_ending: parsed.data.depositAccountEnding,
+    p_deposit_qr_ready: parsed.data.depositQrReady,
+  });
+
+  if (error || !data) {
+    return { status: "error", message: "Property settings could not be saved." };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/book");
+  revalidatePath("/admin");
+  revalidatePath("/privacy");
+  return { status: "success", message: "Property settings saved and published live." };
+}
+
+export async function updateGuestContact(
+  _state: OperationActionState,
+  formData: FormData,
+): Promise<OperationActionState> {
+  await requireStaff(["manager", "admin"]);
+  const parsed = z
+    .object({
+      bookingId: z.string().uuid(),
+      guestName: z.string().trim().min(2).max(120),
+      guestPhone: z.string().trim().min(7).max(30),
+      guestEmail: z.string().trim().max(254).optional(),
+      parkingType: z.enum(["none", "car", "motorcycle"]).optional(),
+    })
+    .safeParse({
+      bookingId: formData.get("bookingId"),
+      guestName: formData.get("guestName"),
+      guestPhone: formData.get("guestPhone"),
+      guestEmail: String(formData.get("guestEmail") ?? ""),
+      parkingType: formData.get("parkingType") || undefined,
+    });
+
+  if (!parsed.success) {
+    return { status: "error", message: "Enter a valid guest name, phone number, and optional email." };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("staff_update_snowaz_guest_contact", {
+    target_id: parsed.data.bookingId,
+    guest_name: parsed.data.guestName,
+    guest_phone: parsed.data.guestPhone,
+    guest_email: parsed.data.guestEmail || null,
+    parking_selection: parsed.data.parkingType || null,
+  });
+
+  if (error || !data) {
+    return {
+      status: "error",
+      message: error?.message.includes("parking")
+        ? "Parking can only be changed on pending bookings."
+        : "Guest contact details could not be updated.",
+    };
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/confirmed");
+  revalidatePath("/admin/operations");
+  return { status: "success", message: "Guest contact details updated." };
+}

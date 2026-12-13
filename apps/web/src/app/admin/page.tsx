@@ -4,11 +4,13 @@ import { propertyProfile } from "@/lib/property";
 import { requireStaff } from "@/lib/server/admin-auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getActivePricing } from "@/lib/server/pricing";
+import { getLivePropertySettings } from "@/lib/server/property-settings";
 import { formatPhpMinor } from "@casa-marga/shared/pricing";
 import { AdminShell } from "./AdminShell";
 import { AdminFlashAlert } from "./AdminFlashAlert";
 import { AdminCalendar } from "./AdminCalendar";
 import { ManualBookingForm } from "./ManualBookingForm";
+import { PropertySettingsEditor } from "./PropertySettingsEditor";
 import {
   BookingRequestsPanel,
   type AdminEnquiry,
@@ -29,7 +31,10 @@ export default async function AdminDashboard({
   searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
   const staff = await requireStaff();
-  const { prices } = await getActivePricing();
+  const [{ prices }, liveSettings] = await Promise.all([
+    getActivePricing(),
+    getLivePropertySettings(),
+  ]);
   const params = await searchParams;
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("get_snowaz_admin_dashboard");
@@ -178,9 +183,10 @@ export default async function AdminDashboard({
       </section>
 
       <section id="settings" className={styles.compactPanel}>
-        <h2>{propertyProfile.displayName}</h2>
+        <h2>{propertyProfile.displayName} — Contact &amp; Deposit Settings</h2>
         <p>{propertyProfile.address}</p>
         <span>Single-condo mode · {propertyProfile.timezone}</span>
+        <PropertySettingsEditor settings={liveSettings} editable={staff.role === "admin"} />
       </section>
     </AdminShell>
   );

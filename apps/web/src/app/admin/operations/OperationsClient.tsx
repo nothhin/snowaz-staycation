@@ -8,6 +8,7 @@ import {
   recordPartialPayment,
   reversePayment,
   updateBookingOperations,
+  updateGuestContact,
   type OperationActionState,
 } from "../actions";
 import { showError, showSuccess } from "@/lib/sweetalert";
@@ -92,6 +93,10 @@ function BookingModal({
     updateBookingOperations,
     initial,
   );
+  const [contactState, contactAction, savingContact] = useActionState(
+    updateGuestContact,
+    initial,
+  );
   const [payState, payAction, paying] = useActionState(
     recordPartialPayment,
     initial,
@@ -102,6 +107,7 @@ function BookingModal({
   );
   const [paymentMethod, setPaymentMethod] = useState("cash");
   useActionNotice(editState);
+  useActionNotice(contactState);
   useActionNotice(payState);
   useActionNotice(reverseState);
   useEffect(() => {
@@ -278,6 +284,58 @@ function BookingModal({
               <small>
                 Availability and pricing are checked again before saving.
               </small>
+            </form>
+            <form action={contactAction} className={styles.operationsForm}>
+              <div>
+                <p className={styles.eyebrow}>Guest contact</p>
+                <h3>Fix contact details or pending parking</h3>
+              </div>
+              <input type="hidden" name="bookingId" value={booking.id} />
+              <div className={styles.operationsFieldGrid}>
+                <label>
+                  <span>Guest full name</span>
+                  <input
+                    name="guestName"
+                    defaultValue={booking.fullName}
+                    required
+                    minLength={2}
+                    maxLength={120}
+                  />
+                </label>
+                <label>
+                  <span>Phone number</span>
+                  <input
+                    name="guestPhone"
+                    type="tel"
+                    defaultValue={booking.phone}
+                    required
+                    minLength={7}
+                    maxLength={30}
+                  />
+                </label>
+                <label>
+                  <span>Email (optional)</span>
+                  <input
+                    name="guestEmail"
+                    type="email"
+                    defaultValue={booking.email || ""}
+                    maxLength={254}
+                  />
+                </label>
+                {["pending", "contacted"].includes(booking.bookingStatus) ? (
+                  <label>
+                    <span>Parking (reprices pending stay)</span>
+                    <select name="parkingType" defaultValue="none">
+                      <option value="none">No parking</option>
+                      <option value="car">Car ({formatPhpMinor(prices.car_parking_nightly_rate)}/night)</option>
+                      <option value="motorcycle">Motorcycle ({formatPhpMinor(prices.motorcycle_parking_nightly_rate)}/night)</option>
+                    </select>
+                  </label>
+                ) : null}
+              </div>
+              <button disabled={savingContact}>
+                {savingContact ? "Saving…" : "Save guest contact"}
+              </button>
             </form>
             <section className={styles.operationsForm}>
               <div>

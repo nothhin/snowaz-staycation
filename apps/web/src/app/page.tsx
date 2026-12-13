@@ -2,16 +2,48 @@ import Image from "next/image";
 import Link from "next/link";
 import AvailabilityCalendar from "./AvailabilityCalendar";
 import { SavedBookingLink } from "./BookingMemory";
+import { FaqAccordion } from "./FaqAccordion";
+import { GalleryLightbox } from "./GalleryLightbox";
 import ScrollReveal from "./ScrollReveal";
+import { StickyMobileCta } from "./StickyMobileCta";
 import { amenityHighlights, buildingAmenities, checkoutRules, galleryImages, galleryVideos, houseRules, nearbyPlaces, propertyProfile, stayHighlights, unitAmenities } from "@/lib/property";
 import { getActivePricing } from "@/lib/server/pricing";
+import { getLivePropertySettings } from "@/lib/server/property-settings";
 import { formatPhpMinor } from "@casa-marga/shared/pricing";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const { prices } = await getActivePricing();
+  const [{ prices }, settings] = await Promise.all([
+    getActivePricing(),
+    getLivePropertySettings(),
+  ]);
+  const startingRateMinor = Math.min(prices.bedroom_1_nightly_rate, prices.bedroom_2_nightly_rate);
+  const startingRateLabel = formatPhpMinor(startingRateMinor);
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://snowaz-staycation.vercel.app";
+  const lodgingJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "LodgingBusiness",
+    name: propertyProfile.displayName,
+    description:
+      "Fully furnished two-bedroom staycation condo for up to 6 guests at Urban Deca Homes Banilad, Mandaue City, Cebu.",
+    url: siteUrl,
+    image: `${siteUrl}/images/golden-bloom/hero.jpg`,
+    telephone: settings.phoneHref || undefined,
+    email: settings.email || undefined,
+    priceRange: `PHP ${Math.round(startingRateMinor / 100)} - ${Math.round(prices.both_bedrooms_nightly_rate / 100)}`,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Unit 1920, 19th Floor, Tower 1, Urban Deca Homes Banilad, A.S. Fortuna",
+      addressLocality: "Mandaue City",
+      addressRegion: "Cebu",
+      addressCountry: "PH",
+    },
+    checkinTime: "14:00",
+    checkoutTime: "11:00",
+  };
   return <main><ScrollReveal />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(lodgingJsonLd) }} />
     <section className="snow-hero" id="home">
       <Image src="/images/golden-bloom/hero.jpg" alt="The Golden Bloom Cebu sunlit condo interior with golden peony floral details" fill preload sizes="100vw" className="snow-hero-image" />
       <div className="snow-hero-overlay" />
@@ -24,7 +56,7 @@ export default async function Home() {
         <p>1 bedroom · from {formatPhpMinor(Math.min(prices.bedroom_1_nightly_rate, prices.bedroom_2_nightly_rate))}/night &nbsp; | &nbsp; Both bedrooms · up to 5 guests · {formatPhpMinor(prices.both_bedrooms_nightly_rate)}/night</p>
         <h1>Your cozy escape,<br /><em>away from home.</em></h1>
         <span>{propertyProfile.tagline}</span>
-        <div className="hero-actions"><a className="gold-button" href="#availability">View availability</a>{propertyProfile.messengerUrl ? <a className="ghost-button" href={propertyProfile.messengerUrl} target="_blank" rel="noreferrer">Chat on Messenger</a> : <a className="ghost-button" href="#contact">Contact host</a>}</div>
+        <div className="hero-actions"><a className="gold-button" href="#availability">View availability</a>{settings.messengerUrl ? <a className="ghost-button" href={settings.messengerUrl} target="_blank" rel="noreferrer">Chat on Messenger</a> : <a className="ghost-button" href="#contact">Contact host</a>}</div>
       </div>
     </section>
 
@@ -52,7 +84,7 @@ export default async function Home() {
 
     <section className="snow-section" id="gallery">
       <div className="snow-heading"><p className="eyebrow">A look inside</p><h2>Cozy stay. Warm heart.<br />Happy memories.</h2></div>
-      <div className="snow-gallery">{galleryImages.map((image, index) => <figure key={image.src} className={index === 0 ? "snow-gallery-feature" : ""}><Image src={image.src} alt={image.alt} fill sizes={index === 0 ? "(max-width: 800px) 100vw, 58vw" : "(max-width: 800px) 100vw, 30vw"} /></figure>)}</div>
+      <GalleryLightbox images={galleryImages} />
       <div className="snow-video-showcase" aria-label="The Golden Bloom video tours">
         <div className="snow-video-heading"><p className="eyebrow">Watch the space</p><h3>Take a closer look.</h3></div>
         <div className="snow-video-grid">{galleryVideos.map((video) => <figure key={video.src}><video src={video.src} aria-label={video.label} autoPlay controls muted loop playsInline preload="metadata" /><figcaption>{video.label}</figcaption></figure>)}</div>
@@ -76,8 +108,10 @@ export default async function Home() {
       </div>
     </section>
 
+    <FaqAccordion prices={prices} />
+
     <section className="availability-section" id="availability" data-reveal>
-      <div className="availability-copy"><p className="eyebrow">Plan your visit</p><h2>Find your perfect date.</h2><p>Choose any open date to start your booking request. Pending dates may become available again; confirmed stays remain securely blocked without revealing guest information.</p><div className="contact-card"><strong>Already sent a request?</strong><SavedBookingLink /></div><div className="contact-card"><strong>Prefer personal assistance?</strong>{propertyProfile.messengerUrl ? <a href={propertyProfile.messengerUrl} target="_blank" rel="noreferrer">Message {propertyProfile.shortName} on Facebook</a> : null}{propertyProfile.phoneHref ? <a href={`tel:${propertyProfile.phoneHref}`}>Call {propertyProfile.phoneDisplay}</a> : <a href={`mailto:${propertyProfile.email}`}>Email {propertyProfile.email}</a>}</div></div>
+      <div className="availability-copy"><p className="eyebrow">Plan your visit</p><h2>Find your perfect date.</h2><p>Choose any open date to start your booking request. Pending dates may become available again; confirmed stays remain securely blocked without revealing guest information.</p><div className="contact-card"><strong>Already sent a request?</strong><SavedBookingLink /></div><div className="contact-card"><strong>Prefer personal assistance?</strong>{settings.messengerUrl ? <a href={settings.messengerUrl} target="_blank" rel="noreferrer">Message {propertyProfile.shortName} on Facebook</a> : null}{settings.phoneHref ? <a href={`tel:${settings.phoneHref}`}>Call {settings.phoneDisplay}</a> : <a href={`mailto:${settings.email}`}>Email {settings.email}</a>}</div></div>
       <AvailabilityCalendar />
     </section>
 
@@ -86,8 +120,9 @@ export default async function Home() {
       <div className="location-image"><Image src="/images/snowaz/dining-room-updated.jpg" alt="The Golden Bloom Cebu dining area with gold lighting and mirror details" fill sizes="(max-width: 800px) 100vw, 50vw" /></div>
     </section>
 
-    <section className="snow-contact" id="contact" data-reveal><Image src={propertyProfile.logoSrc} alt={`${propertyProfile.displayName} logo`} width={180} height={180} /><div><p className="eyebrow">Ready when you are</p><h2>Let’s plan your stay.</h2><p>Perfect for family vacations, group trips, or work-from-home stays. Connect directly with {propertyProfile.shortName} for immediate availability confirmation.</p><div className="contact-links">{propertyProfile.messengerUrl ? <a href={propertyProfile.messengerUrl} target="_blank" rel="noreferrer">Messenger</a> : null}{propertyProfile.phoneHref ? <a href={`tel:${propertyProfile.phoneHref}`}>{propertyProfile.phoneDisplay}</a> : <span>{propertyProfile.phoneDisplay}</span>}<a href={`mailto:${propertyProfile.email}`}>{propertyProfile.email}</a>{propertyProfile.facebookUrl ? <a href={propertyProfile.facebookUrl} target="_blank" rel="noreferrer">Facebook page</a> : null}</div></div></section>
+    <section className="snow-contact" id="contact" data-reveal><Image src={propertyProfile.logoSrc} alt={`${propertyProfile.displayName} logo`} width={180} height={180} /><div><p className="eyebrow">Ready when you are</p><h2>Let’s plan your stay.</h2><p>Perfect for family vacations, group trips, or work-from-home stays. Connect directly with {propertyProfile.shortName} for immediate availability confirmation.</p><div className="contact-links">{settings.messengerUrl ? <a href={settings.messengerUrl} target="_blank" rel="noreferrer">Messenger</a> : null}{settings.phoneHref ? <a href={`tel:${settings.phoneHref}`}>{settings.phoneDisplay}</a> : <span>{settings.phoneDisplay}</span>}<a href={`mailto:${settings.email}`}>{settings.email}</a>{settings.facebookUrl ? <a href={settings.facebookUrl} target="_blank" rel="noreferrer">Facebook page</a> : null}</div></div></section>
 
     <footer className="snow-footer"><a className="snow-brand" href="#home"><span><strong>{propertyProfile.displayName}</strong><small>{propertyProfile.tagline}</small></span></a><p>{propertyProfile.address}</p><div className="snow-footer-meta"><nav aria-label="Legal"><Link href="/privacy">Privacy Notice</Link><Link href="/cookies">Cookie Notice</Link></nav><p>© {new Date().getFullYear()} {propertyProfile.displayName}</p></div></footer>
+    <StickyMobileCta startingRateLabel={startingRateLabel} />
   </main>;
 }

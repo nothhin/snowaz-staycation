@@ -1,0 +1,3 @@
+-- Applied to live Supabase project rvkndjwcmfqldagmoljl as property_settings_and_guest_contact_edit
+-- Adds singleton public.property_settings (editable from /admin#settings) and
+-- public.staff_update_snowaz_guest_contact for fixing guest contact typos & pending parking.
