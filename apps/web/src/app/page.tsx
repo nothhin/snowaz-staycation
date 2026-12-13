@@ -20,7 +20,7 @@ export default async function Home() {
   ]);
   const startingRateMinor = Math.min(prices.bedroom_1_nightly_rate, prices.bedroom_2_nightly_rate);
   const startingRateLabel = formatPhpMinor(startingRateMinor);
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://snowaz-staycation.vercel.app";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://the-golden-bloom-cebu.vercel.app";
   const lodgingJsonLd = {
     "@context": "https://schema.org",
     "@type": "LodgingBusiness",
