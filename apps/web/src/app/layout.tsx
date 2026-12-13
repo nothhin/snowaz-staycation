@@ -30,6 +30,9 @@ export const metadata: Metadata = {
     "Cebu transient condo",
   ],
   applicationName: "The Golden Bloom Cebu",
+  verification: {
+    google: "6eYoc4NWF-ILSWMZ7sP8cKCNqsjMKhOcrinuhXUpLvo",
+  },
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
