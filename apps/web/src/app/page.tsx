@@ -13,7 +13,7 @@ export default async function Home() {
   const { prices } = await getActivePricing();
   return <main><ScrollReveal />
     <section className="snow-hero" id="home">
-      <Image src="/images/snowaz/hero.jpg" alt="The Golden Bloom Cebu's cozy living and dining area" fill preload sizes="100vw" className="snow-hero-image" />
+      <Image src="/images/golden-bloom/hero.jpg" alt="The Golden Bloom Cebu sunlit condo interior with golden peony floral details" fill preload sizes="100vw" className="snow-hero-image" />
       <div className="snow-hero-overlay" />
       <nav className="snow-nav" aria-label="Primary navigation">
         <a className="snow-brand" href="#home"><Image src={propertyProfile.logoSrc} alt={propertyProfile.displayName} width={58} height={58} /><span><strong>{propertyProfile.shortName}</strong><small>{propertyProfile.descriptor}</small></span></a>
