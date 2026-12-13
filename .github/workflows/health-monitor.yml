@@ -12,7 +12,7 @@ jobs:
     steps:
       - name: Check /api/health/ready
         run: |
-          RESPONSE=$(curl -sS -w "\n%{http_code}" "https://the-golden-bloom-cebu.vercel.app/api/health/ready")
+          RESPONSE=$(curl -sS -w "\n%{http_code}" "https://goldenbloomcebu.vercel.app/api/health/ready")
           BODY=$(echo "$RESPONSE" | sed '$d')
           CODE=$(echo "$RESPONSE" | tail -n1)
           echo "HTTP $CODE: $BODY"

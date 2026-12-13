@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://the-golden-bloom-cebu.vercel.app";
+const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://goldenbloomcebu.vercel.app";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
