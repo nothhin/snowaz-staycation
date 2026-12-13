@@ -30,10 +30,10 @@ export async function createManualBooking(formData: FormData) {
   const parsed = z.object({
     fullName: z.string().trim().min(2).max(120), email: z.string().trim().email().max(254).or(z.literal("")),
     phone: z.string().trim().min(7).max(30), checkIn: z.string().date(), checkOut: z.string().date(),
-    guests: z.coerce.number().int().min(1).max(6), bedroom: z.enum(["bedroom_1", "bedroom_2", "both_bedrooms"]),
+    guests: z.coerce.number().int().min(1).max(6), bedroom: z.literal("both_bedrooms"),
     excessCheckoutHours: z.coerce.number().int().min(0).max(3),
     contact: z.enum(["whatsapp", "messenger", "phone", "email"]), requests: z.string().max(1000),
-  }).safeParse({ fullName: formData.get("fullName"), email: formData.get("email") || "", phone: formData.get("phone"), checkIn: formData.get("checkIn"), checkOut: formData.get("checkOut"), guests: formData.get("guests"), bedroom: formData.get("bedroom"), excessCheckoutHours: formData.get("excessCheckoutHours") ?? "0", contact: formData.get("contact"), requests: formData.get("requests") || "" });
+  }).safeParse({ fullName: formData.get("fullName"), email: formData.get("email") || "", phone: formData.get("phone"), checkIn: formData.get("checkIn"), checkOut: formData.get("checkOut"), guests: formData.get("guests"), bedroom: "both_bedrooms", excessCheckoutHours: formData.get("excessCheckoutHours") ?? "0", contact: formData.get("contact"), requests: formData.get("requests") || "" });
   if (!parsed.success) redirect("/admin?error=invalid-manual-booking#manual-booking");
   const token = createDepositToken();
   const supabase = await createSupabaseServerClient();
@@ -582,9 +582,9 @@ export async function updateBookingOperations(
     .refine(
       (value) =>
         (value.guests <= 6 &&
-          ((value.bedroom === "bedroom_1" && value.guests <= 2) ||
-            (value.bedroom === "bedroom_2" && value.guests >= 2 && value.guests <= 3) ||
-            (value.bedroom === "both_bedrooms" && value.guests >= 4))) ||
+          (value.bedroom === "both_bedrooms" ||
+            (value.bedroom === "bedroom_1" && value.guests <= 2) ||
+            (value.bedroom === "bedroom_2" && value.guests >= 2 && value.guests <= 3))) ||
         (value.guests > 6 &&
           value.guests === value.initialGuests &&
           value.bedroom === "both_bedrooms"),

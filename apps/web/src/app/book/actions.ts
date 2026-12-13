@@ -20,7 +20,7 @@ export type BookingActionState = {
 
 async function saveBookingRequest(formData: FormData) {
   const parsed = bookingEnquirySchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success || parsed.data.website)
+  if (!parsed.success || parsed.data.website || parsed.data.bedroomChoice !== "both_bedrooms")
     return {
       ok: false as const,
       message: "Please check every required field and try again.",
@@ -42,12 +42,7 @@ async function saveBookingRequest(formData: FormData) {
     return { ok: false as const, message: `Price changed while this form was open: your previous estimate was ${formatPhpMinor(parsed.data.quotedTotalMinor)}; the current total is ${formatPhpMinor(newTotalMinor)}. Refresh the form, review the updated receipt, then submit again.` };
   }
   const depositToken = createDepositToken();
-  const bedroomLabel =
-    parsed.data.bedroomChoice === "bedroom_1"
-      ? "Bedroom 1"
-      : parsed.data.bedroomChoice === "bedroom_2"
-        ? "Bedroom 2"
-        : "Both bedrooms";
+  const bedroomLabel = "Whole 2-bedroom unit";
   const bookingRequests = [
     `Bedroom selection: ${bedroomLabel}`,
     parsed.data.specialRequests,

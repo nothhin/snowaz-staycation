@@ -23,13 +23,13 @@ const positiveRequiredKeys = new Set<PriceKey>([
 ]);
 
 const descriptors: Record<PriceKey, [string, string, string]> = {
-  bedroom_1_nightly_rate: ["Bedroom 1", "1–2 guests", "per night"],
-  bedroom_2_nightly_rate: ["Bedroom 2", "2 guests; third guest fee applies", "per night"],
-  both_bedrooms_nightly_rate: ["Both bedrooms", "4–5 guests", "per night"],
+  bedroom_1_nightly_rate: ["Bedroom 1 (legacy)", "Unused — whole 2BR unit only", "per night"],
+  bedroom_2_nightly_rate: ["Bedroom 2 (legacy)", "Unused — whole 2BR unit only", "per night"],
+  both_bedrooms_nightly_rate: ["Whole 2-Bedroom Unit", "Up to 5 guests included", "per night"],
   additional_guest_nightly_rate: [
-    "Additional guest",
-    "Bedroom 2 third guest or both bedrooms sixth guest",
-    "per guest/night",
+    "Excess guest (6th pax)",
+    "Only 1 excess guest allowed (max 6 total)",
+    "per night",
   ],
   car_parking_nightly_rate: ["Car parking", "Optional overnight parking", "per night"],
   motorcycle_parking_nightly_rate: ["Motorcycle parking", "Optional overnight parking", "per night"],
@@ -157,9 +157,12 @@ function PriceCard({ row, editable }: { row: PriceRow; editable: boolean }) {
 }
 
 export function PriceEditor({ rows, editable }: { rows: PriceRow[]; editable: boolean }) {
+  const activeRows = rows.filter(
+    (row) => row.key !== "bedroom_1_nightly_rate" && row.key !== "bedroom_2_nightly_rate",
+  );
   return (
     <div className={styles.priceManageGrid}>
-      {rows.map((row) => (
+      {activeRows.map((row) => (
         <PriceCard key={`${row.key}-${row.version}-${row.amount_minor}`} row={row} editable={editable} />
       ))}
     </div>
