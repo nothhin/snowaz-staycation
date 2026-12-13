@@ -43,7 +43,7 @@ export default async function Home() {
     checkoutTime: "11:00",
   };
   return <main><ScrollReveal />
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(lodgingJsonLd) }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(lodgingJsonLd).replaceAll("<", "\\u003c") }} />
     <section className="snow-hero" id="home">
       <Image src="/images/golden-bloom/hero.jpg" alt="The Golden Bloom Cebu sunlit condo interior with golden peony floral details" fill preload sizes="100vw" className="snow-hero-image" />
       <div className="snow-hero-overlay" />
