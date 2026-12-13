@@ -156,12 +156,11 @@ export default async function AdminDashboard({
         aria-label="Operating rules"
       >
         <article className={styles.compactPanel}>
-          <h2>1BR or 2BR pricing</h2>
+          <h2>Whole 2-bedroom unit pricing</h2>
           <p>
-            Bedroom 1 starts at {formatPhpMinor(prices.bedroom_1_nightly_rate)}/night,
-            Bedroom 2 at {formatPhpMinor(prices.bedroom_2_nightly_rate)}/night, and both bedrooms at{" "}
-            {formatPhpMinor(prices.both_bedrooms_nightly_rate)}/night for 4–5 guests, plus{" "}
-            {formatPhpMinor(prices.additional_guest_nightly_rate)} for the sixth guest/night.
+            Whole 2-bedroom condo is {formatPhpMinor(prices.both_bedrooms_nightly_rate)}/night for
+            up to 5 guests, plus {formatPhpMinor(prices.additional_guest_nightly_rate)}/night for
+            the 6th guest (only 1 excess guest allowed).
           </p>
           <span>Maximum 6 guests</span>
         </article>

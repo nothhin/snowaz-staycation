@@ -126,9 +126,6 @@ export function validBedroomChoices(guests: number) {
   if (!Number.isSafeInteger(guests) || guests < 1 || guests > 6) {
     throw new RangeError("Guest count must be a whole number from 1 to 6.");
   }
-  if (guests === 1) return ["bedroom_1"] as const;
-  if (guests === 2) return ["bedroom_1", "bedroom_2"] as const;
-  if (guests === 3) return ["bedroom_2"] as const;
   return ["both_bedrooms"] as const;
 }
 
@@ -136,9 +133,11 @@ export function isValidBedroomChoice(
   guests: number,
   bedroomChoice: z.infer<typeof bedroomChoiceSchema>,
 ) {
-  return (validBedroomChoices(guests) as readonly string[]).includes(
-    bedroomChoice,
-  );
+  if (!Number.isSafeInteger(guests) || guests < 1 || guests > 6) return false;
+  if (bedroomChoice === "both_bedrooms") return true;
+  if (bedroomChoice === "bedroom_1") return guests <= 2;
+  if (bedroomChoice === "bedroom_2") return guests >= 2 && guests <= 3;
+  return false;
 }
 
 export function calculateSnowazNightlyRateMinor(

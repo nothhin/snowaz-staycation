@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useId, useRef, useState } from "react";
-import { calculateSnowazBookingReceipt, validBedroomChoices } from "@casa-marga/shared/booking";
+import { calculateSnowazBookingReceipt } from "@casa-marga/shared/booking";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -43,22 +43,13 @@ export default function BookingModal({
   const [selectedCheckIn, setSelectedCheckIn] = useState(checkIn);
   const [selectedCheckOut, setSelectedCheckOut] = useState(checkOut);
   const [guests, setGuests] = useState(2);
-  const [bedroomChoice, setBedroomChoice] = useState<
-    "bedroom_1" | "bedroom_2" | "both_bedrooms"
-  >("bedroom_1");
+  const bedroomChoice = "both_bedrooms" as const;
   const [parkingType, setParkingType] = useState<"none" | "car" | "motorcycle">(
     "none",
   );
   const [excessCheckoutHours, setExcessCheckoutHours] = useState(0);
   let quotedTotalMinor = 0;
   try { quotedTotalMinor = calculateSnowazBookingReceipt(selectedCheckIn, selectedCheckOut, guests, bedroomChoice, parkingType, excessCheckoutHours, prices).totalMinor; } catch { /* Dates may still be incomplete. */ }
-  const availableBedrooms = validBedroomChoices(guests);
-  const chooseGuests = (value: number) => {
-    setGuests(value);
-    if (!(validBedroomChoices(value) as readonly string[]).includes(bedroomChoice)) {
-      setBedroomChoice(validBedroomChoices(value)[0]);
-    }
-  };
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -303,49 +294,26 @@ export default function BookingModal({
                   />
                 </label>
               </div>
+              <input type="hidden" name="bedroomChoice" value="both_bedrooms" />
               <label>
                 <span>Number of guests (maximum 6)</span>
                 <select
                   name="guests"
                   value={guests}
-                  onChange={(event) => chooseGuests(Number(event.target.value))}
+                  onChange={(event) => setGuests(Number(event.target.value))}
                   required
                 >
                   {Array.from({ length: 6 }, (_, index) => index + 1).map(
                     (guestCount) => (
                       <option key={guestCount} value={guestCount}>
                         {guestCount} guest{guestCount === 1 ? "" : "s"}
+                        {guestCount === 6 ? ` (+${formatPhpMinor(prices.additional_guest_nightly_rate)}/night excess pax)` : ""}
                       </option>
                     ),
                   )}
                 </select>
                 <small>
-                  One bedroom starts at {formatPhpMinor(Math.min(prices.bedroom_1_nightly_rate, prices.bedroom_2_nightly_rate))}/night. Both bedrooms accommodate
-                  4–5 guests for {formatPhpMinor(prices.both_bedrooms_nightly_rate)}; the sixth guest is +{formatPhpMinor(prices.additional_guest_nightly_rate)}.
-                </small>
-              </label>
-              <label>
-                <span>Bedroom selection</span>
-                <select
-                  name="bedroomChoice"
-                  value={bedroomChoice}
-                  onChange={(event) =>
-                    setBedroomChoice(event.target.value as typeof bedroomChoice)
-                  }
-                >
-                  {availableBedrooms.map((choice) => (
-                    <option key={choice} value={choice}>
-                      {choice === "bedroom_1"
-                        ? "Bedroom 1 — standard single bunk bed"
-                        : choice === "bedroom_2"
-                          ? "Bedroom 2 — Twin-over-double bunk bed"
-                          : "Both bedrooms"}
-                    </option>
-                  ))}
-                </select>
-                <small>
-                  Two guests may choose Bedroom 1 or Bedroom 2. Other guest
-                  counts show the bedroom setup that fits their group.
+                  Whole 2-bedroom unit: {formatPhpMinor(prices.both_bedrooms_nightly_rate)}/night for up to 5 guests. Only 1 excess guest (6th pax) is allowed at +{formatPhpMinor(prices.additional_guest_nightly_rate)}/night.
                 </small>
               </label>
               <BookingPriceReceipt

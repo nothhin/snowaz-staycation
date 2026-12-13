@@ -18,7 +18,7 @@ export default async function Home() {
     getActivePricing(),
     getLivePropertySettings(),
   ]);
-  const startingRateMinor = Math.min(prices.bedroom_1_nightly_rate, prices.bedroom_2_nightly_rate);
+  const startingRateMinor = prices.both_bedrooms_nightly_rate;
   const startingRateLabel = formatPhpMinor(startingRateMinor);
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://goldenbloomcebu.vercel.app";
   const lodgingJsonLd = {
@@ -31,7 +31,7 @@ export default async function Home() {
     image: `${siteUrl}/images/golden-bloom/hero.jpg`,
     telephone: settings.phoneHref || undefined,
     email: settings.email || undefined,
-    priceRange: `PHP ${Math.round(startingRateMinor / 100)} - ${Math.round(prices.both_bedrooms_nightly_rate / 100)}`,
+    priceRange: `PHP ${Math.round(startingRateMinor / 100)} - ${Math.round((prices.both_bedrooms_nightly_rate + prices.additional_guest_nightly_rate) / 100)}`,
     address: {
       "@type": "PostalAddress",
       streetAddress: "Unit 1920, 19th Floor, Tower 1, Urban Deca Homes Banilad, A.S. Fortuna",
@@ -53,7 +53,7 @@ export default async function Home() {
         <a className="gold-button" href="#availability">Book your stay</a>
       </nav>
       <div className="snow-hero-copy">
-        <p>1 bedroom · from {formatPhpMinor(Math.min(prices.bedroom_1_nightly_rate, prices.bedroom_2_nightly_rate))}/night &nbsp; | &nbsp; Both bedrooms · up to 5 guests · {formatPhpMinor(prices.both_bedrooms_nightly_rate)}/night</p>
+        <p>Whole 2-bedroom unit · up to 5 guests · {formatPhpMinor(prices.both_bedrooms_nightly_rate)}/night &nbsp; | &nbsp; 6th guest · +{formatPhpMinor(prices.additional_guest_nightly_rate)}/night (max 6)</p>
         <h1>Your cozy escape,<br /><em>away from home.</em></h1>
         <span>{propertyProfile.tagline}</span>
         <div className="hero-actions"><a className="gold-button" href="#availability">View availability</a>{settings.messengerUrl ? <a className="ghost-button" href={settings.messengerUrl} target="_blank" rel="noreferrer">Chat on Messenger</a> : <a className="ghost-button" href="#contact">Contact host</a>}</div>
@@ -68,18 +68,18 @@ export default async function Home() {
     </section>
 
     <section className="snow-section bedroom-section" id="bedrooms" data-reveal>
-      <div className="snow-heading"><p className="eyebrow">Choose your room</p><h2>Bedroom options and rates.</h2><p>For 1–2 guests, choose either Bedroom 1 or Bedroom 2. Larger groups use the bedroom setup that fits their guest count.</p></div>
+      <div className="snow-heading"><p className="eyebrow">Your private condo</p><h2>Whole 2-bedroom unit.</h2><p>Every booking gives you exclusive access to the entire two-bedroom condo — good for up to 5 guests, with 1 optional excess guest (maximum 6 guests total).</p></div>
       <div className="bedroom-grid">
         <article className="bedroom-card">
           <div className="bedroom-card-image"><Image src="/images/snowaz/bedroom-1-bed.jpg" alt="The Golden Bloom Bedroom 1 bed with air conditioning and warm lighting" fill sizes="(max-width: 850px) 100vw, 50vw" /></div>
-          <div className="bedroom-card-copy"><div><p className="eyebrow">Good for 1–2 guests</p><h3>Bedroom 1</h3><p>A cozy, air-conditioned bedroom for solo guests or couples.</p></div><div className="bedroom-rate"><span>From</span><strong>{formatPhpMinor(prices.bedroom_1_nightly_rate)}</strong><small>per night · 1–2 guests</small></div><a className="gold-button" href="#availability">Choose Bedroom 1</a></div>
+          <div className="bedroom-card-copy"><div><p className="eyebrow">Included in your stay</p><h3>Bedroom 1</h3><p>Cozy, air-conditioned bedroom with a standard single bunk bed, fresh linens, and warm lighting.</p></div></div>
         </article>
         <article className="bedroom-card">
           <div className="bedroom-card-image"><Image src="/images/snowaz/bedroom-2-bunk-bed.jpg" alt="The Golden Bloom Bedroom 2 twin-over-double bunk bed with air conditioning" fill sizes="(max-width: 850px) 100vw, 50vw" /></div>
-          <div className="bedroom-card-copy"><div><p className="eyebrow">Good for 2–3 guests</p><h3>Bedroom 2</h3><p>An air-conditioned room with a twin-over-double bunk bed.</p></div><div className="bedroom-rate"><span>Rate</span><strong>{formatPhpMinor(prices.bedroom_2_nightly_rate)}</strong><small>2 guests · {formatPhpMinor(prices.bedroom_2_nightly_rate + prices.additional_guest_nightly_rate)} for 3 guests</small></div><a className="gold-button" href="#availability">Choose Bedroom 2</a></div>
+          <div className="bedroom-card-copy"><div><p className="eyebrow">Included in your stay</p><h3>Bedroom 2</h3><p>Air-conditioned bedroom with a twin-over-double bunk bed, fresh pillows, and comfortable space for families or friends.</p></div></div>
         </article>
       </div>
-      <aside className="both-bedroom-rate"><div><p className="eyebrow">For families and groups</p><h3>Both Bedroom 1 &amp; Bedroom 2</h3><p>{formatPhpMinor(prices.both_bedrooms_nightly_rate)}/night for 4–5 guests. The sixth guest is an additional {formatPhpMinor(prices.additional_guest_nightly_rate)} per night.</p></div><strong>Maximum 6 guests</strong></aside>
+      <aside className="both-bedroom-rate"><div><p className="eyebrow">All-in condo rate</p><h3>Whole 2-Bedroom Unit · {formatPhpMinor(prices.both_bedrooms_nightly_rate)}/night</h3><p>Good for up to 5 guests. Only 1 excess guest (6th pax) is allowed at +{formatPhpMinor(prices.additional_guest_nightly_rate)} per night.</p></div><a className="gold-button" href="#availability">Book whole unit</a></aside>
     </section>
 
     <section className="snow-section" id="gallery">
@@ -100,7 +100,7 @@ export default async function Home() {
         <article><h3>Building &amp; safety</h3><ul>{buildingAmenities.map((item) => <li key={item}>{item}</li>)}</ul></article>
       </div>
       <div className="important-notes">
-        <article><strong>Stay rates</strong><p>Bedroom 1 for 1–2 guests is {formatPhpMinor(prices.bedroom_1_nightly_rate)}/night. Bedroom 2 is {formatPhpMinor(prices.bedroom_2_nightly_rate)} for 2 guests or {formatPhpMinor(prices.bedroom_2_nightly_rate + prices.additional_guest_nightly_rate)} for 3 guests. Both bedrooms are {formatPhpMinor(prices.both_bedrooms_nightly_rate)} for 4–5 guests; the sixth guest is an additional {formatPhpMinor(prices.additional_guest_nightly_rate)} per night.</p></article>
+        <article><strong>Stay rates</strong><p>The whole 2-bedroom unit is {formatPhpMinor(prices.both_bedrooms_nightly_rate)}/night for up to 5 guests. Only 1 excess guest (6th pax) is allowed at +{formatPhpMinor(prices.additional_guest_nightly_rate)} per night (maximum 6 guests total).</p></article>
         <article><strong>Refundable security deposit</strong><p>A {formatPhpMinor(prices.refundable_security_deposit)} refundable security deposit is required to secure the stay. It is separate from the accommodation payment and returned after checkout subject to the house rules and property inspection.</p></article>
         <article><strong>Extras &amp; essentials</strong><ul><li>Optional car parking: {formatPhpMinor(prices.car_parking_nightly_rate)}/night</li><li>Early check-in: {formatPhpMinor(prices.early_checkin_hourly_rate)}/hour, subject to availability</li><li>Check-in: 2:00 PM</li><li>Check-out: 11:00 AM</li></ul></article>
         <article><strong>House rules</strong><ul>{houseRules.map((rule) => <li key={rule.startsWith("No smoking") ? `No smoking inside the unit; a ${formatPhpMinor(prices.no_smoking_penalty)} penalty applies.` : rule}>{rule}</li>)}</ul></article>

@@ -16,7 +16,7 @@ export function FaqAccordion({ prices }: { prices: SnowazPrices }) {
     },
     {
       q: "How many guests can stay in the condo?",
-      a: "Up to 6 guests maximum. Bedroom 1 fits 1–2 guests, Bedroom 2 fits 2–3 guests (twin-over-double bunk), and booking both bedrooms accommodates 4–6 guests.",
+      a: `Up to 6 guests maximum. Your booking includes the whole 2-bedroom unit at ${formatPhpMinor(prices.both_bedrooms_nightly_rate)}/night for up to 5 guests, with 1 allowed excess guest (6th pax) at +${formatPhpMinor(prices.additional_guest_nightly_rate)}/night.`,
     },
     {
       q: "When do I pay the remaining accommodation balance?",
