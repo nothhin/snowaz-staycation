@@ -10,10 +10,42 @@ import { getActivePricing } from "@/lib/server/pricing";
 const bodyFont = Montserrat({ variable: "--font-body", subsets: ["latin"] });
 const displayFont = Cormorant_Garamond({ variable: "--font-display", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://goldenbloomcebu.vercel.app";
+
 export const metadata: Metadata = {
-  title: { default: "The Golden Bloom Cebu | Condo Staycation in Banilad", template: "%s | The Golden Bloom Cebu" },
-  description: "Stay, relax, and feel at home at The Golden Bloom Cebu — a fully furnished two-bedroom condo for up to 6 guests at Urban Deca Homes Banilad, Mandaue City.",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "The Golden Bloom Cebu | 2BR Staycation Condo at Urban Deca Homes Banilad",
+    template: "%s | The Golden Bloom Cebu",
+  },
+  description:
+    "Book a fully furnished 2-bedroom staycation condo for up to 6 guests at Urban Deca Homes Banilad, Mandaue City — minutes from Cebu IT Park, Ayala Center, and Oakridge. Stay, relax, and feel at home.",
+  keywords: [
+    "The Golden Bloom Cebu",
+    "Cebu staycation",
+    "Banilad condo rental",
+    "Urban Deca Homes Banilad staycation",
+    "Mandaue City staycation",
+    "2BR condo near Cebu IT Park",
+    "Cebu transient condo",
+  ],
   applicationName: "The Golden Bloom Cebu",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "en_PH",
+    url: siteUrl,
+    siteName: "The Golden Bloom Cebu",
+    title: "The Golden Bloom Cebu | 2BR Staycation Condo in Banilad, Mandaue",
+    description:
+      "Stay, relax, and feel at home in a cozy, fully furnished 2-bedroom condo for up to 6 guests near Cebu IT Park and Ayala Center.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "The Golden Bloom Cebu | 2BR Staycation Condo in Banilad",
+    description:
+      "Fully furnished 2-bedroom condo for up to 6 guests at Urban Deca Homes Banilad, Mandaue City, Cebu.",
+  },
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,

@@ -24,8 +24,27 @@ export function FaqAccordion({ prices }: { prices: SnowazPrices }) {
     },
   ];
 
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.a,
+      },
+    })),
+  };
+
   return (
     <section className="gb-faq-section" id="faq" aria-label="Frequently asked questions">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqJsonLd).replaceAll("<", "\\u003c"),
+        }}
+      />
       <div className="snow-heading">
         <p className="eyebrow">Good to know</p>
         <h2>Frequently asked questions.</h2>
