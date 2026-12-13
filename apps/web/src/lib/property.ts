@@ -10,9 +10,9 @@ export const propertyProfile = {
   currency: "PHP",
   defaultLanguage: "en",
   // TODO(handover): Replace with The Golden Bloom's official contact & social links.
-  phoneDisplay: "+63 9XX XXX XXXX",
-  phoneHref: "",
-  email: "hello@thegoldenbloomcebu.com",
+  phoneDisplay: "+63 919 073 9662",
+  phoneHref: "+639190739662",
+  email: "thegoldenbloomcebu@gmail.com",
   facebookUrl: "",
   messengerUrl: "",
   // TODO(handover): Replace the QR asset in apps/web/src/assets/deposit-qr.png,
