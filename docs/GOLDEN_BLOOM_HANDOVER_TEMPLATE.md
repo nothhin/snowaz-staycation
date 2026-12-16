@@ -69,7 +69,7 @@ Test logging into `/admin/login` with the new admin account first. Once confirme
 -- 2. Disable previous owner's staff access
 UPDATE public.staff_users
 SET status = 'disabled', updated_at = now()
-WHERE email = 'merryshien.gepitulan@gmail.com';
+WHERE email = 'previous-owner@example.com';
 ```
 
 *(You can also delete or ban the previous user in **Supabase Dashboard → Authentication → Users**.)*
