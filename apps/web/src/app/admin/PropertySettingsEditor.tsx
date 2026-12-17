@@ -64,7 +64,7 @@ export function PropertySettingsEditor({
             name="email"
             type="email"
             defaultValue={settings.email}
-            placeholder="hello@thegoldenbloomcebu.com"
+            placeholder="thegoldenbloomcebu@gmail.com"
             maxLength={254}
           />
         </label>
